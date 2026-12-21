@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Workspace Coffee One — Hearth & Desk Palette */
+  --color-canvas: #ffffff;
+  --color-paper: #ffffff;
+  --color-pure: #ffffff;
+  --color-stone: #f5f3ef;
+  --color-surface: #f5f3ef;
+  --color-stone-deep: #ece8e0;
+  --color-line: #e6e2da;
+  --color-line-strong: #d3cdc2;
+
+  --color-charcoal: #242321;
+  --color-roast: #242321;
+  --color-charcoal-elevated: #302e2b;
+  --color-charcoal-card: #2a2825;
+  --color-charcoal-line: rgba(255, 255, 255, 0.14);
+
+  --color-terracotta: #b43418;
+  --color-terracotta-hover: #962911;
+  --color-terracotta-light: #d15336;
+  --color-terracotta-soft: #faeeeb;
+  --color-terracotta-glow: rgba(180, 52, 24, 0.14);
+
+  --color-ink: #242321;
+  --color-muted-ink: #5e5a55;
+  --color-muted-inverse: #b7b2aa;
+
+  /* Typography */
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-serif), "Merriweather", Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #ffffff;
+    color: #242321;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #242321;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: #b43418;
+    color: #ffffff;
+  }
+}
+
+/* Subtle architectural grid texture for deep roast charcoal bands */
+.cafe-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Vertical marquee ticker for workspace perks / cafe rhythm */
+@keyframes cafe-vertical-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.cafe-vertical-ticker {
+  display: flex;
+  flex-direction: column;
+  animation: cafe-vertical-marquee 26s linear infinite;
+  will-change: transform;
+}
+
+.cafe-vertical-ticker:hover {
+  animation-play-state: paused;
+}
+
+/* Custom range slider styled in roast terracotta */
+.cafe-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e6e2da;
+  outline: none;
+  cursor: pointer;
+}
+
+.cafe-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #b43418;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(36, 35, 33, 0.25);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.cafe-slider::-webkit-slider-thumb:hover {
+  background: #962911;
+  transform: scale(1.1);
+}
+
+.cafe-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #b43418;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(36, 35, 33, 0.25);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.cafe-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(180, 52, 24, 0.25);
+}
+
+/* Hide scrollbars cleanly on horizontal overflow strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cafe-vertical-ticker {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
