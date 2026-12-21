@@ -58,24 +58,15 @@ export function HeroWorkspace() {
               initial={reducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={reducedMotion ? { duration: 0 } : { duration: 0.45 }}
-              className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-terracotta"
+              className="inline-flex items-center gap-2 font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-terracotta"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-terracotta" aria-hidden="true" />
               Deep Ellum · Bishop Arts · Uptown
             </motion.p>
 
-            <motion.h1
-              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={
-                reducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }
-              }
-              className="mt-5 font-serif text-[clamp(2.2rem,3.8vw,3.45rem)] font-bold leading-[1.12] tracking-[-0.025em] text-charcoal"
-            >
+            <h1 className="mt-5 font-serif text-[clamp(2.3rem,4.2vw,3.85rem)] font-normal leading-[1.12] tracking-[-0.03em] text-charcoal">
               A coffee shop where you can rent a workspace
-            </motion.h1>
+            </h1>
 
             <motion.p
               initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -175,9 +166,9 @@ export function HeroWorkspace() {
                     className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${frame.position}`}
                   />
                 </div>
-                <figcaption className="flex items-center justify-between gap-3 border-t border-line bg-canvas px-4 py-3 text-[11.5px] font-medium text-muted-ink">
+                <figcaption className="flex items-center justify-between gap-3 border-t border-line bg-canvas px-4 py-3 text-[12px] font-medium text-muted-ink">
                   <span>{frame.caption}</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-terracotta">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-terracotta">
                     0{index + 1} / 03
                   </span>
                 </figcaption>

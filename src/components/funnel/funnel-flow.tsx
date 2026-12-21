@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import {
   buildSmsPreview,
-  buildWebhookPayload,
   formatUsd,
   FUNNEL_CATERING_OPTIONS,
   FUNNEL_LOCATION_OPTIONS,
@@ -28,7 +27,8 @@ import {
   type CafeLeadScoreResult,
   type CrmLead,
 } from "@/lib/hearth-data";
-import { AutomationTrace } from "@/components/funnel/automation-trace";
+import { NextSteps } from "@/components/crm/next-steps";
+import { CRM_LOOK } from "@/components/funnel/crm-dashboard";
 
 const CHECKIN_SLOTS = [
   "8:00 AM",
@@ -50,11 +50,15 @@ function mapSpaceParam(raw: string | null): string {
   if (!raw) return "private-meeting-room";
   const normalized = raw.toLowerCase();
   if (FUNNEL_SPACE_OPTIONS.some((o) => o.id === normalized)) return normalized;
-  if (normalized === "shared" || normalized === "day-pass") return "day-pass-individual";
+  if (normalized === "shared" || normalized === "day-pass")
+    return "day-pass-individual";
   if (normalized === "booth") return "day-pass-individual";
-  if (normalized === "meeting-room" || normalized === "room") return "private-meeting-room";
-  if (normalized === "membership" || normalized === "monthly") return "monthly-membership";
-  if (normalized === "offsite" || normalized === "event") return "team-offsite-workshop";
+  if (normalized === "meeting-room" || normalized === "room")
+    return "private-meeting-room";
+  if (normalized === "membership" || normalized === "monthly")
+    return "monthly-membership";
+  if (normalized === "offsite" || normalized === "event")
+    return "team-offsite-workshop";
   return "private-meeting-room";
 }
 
@@ -63,7 +67,8 @@ function mapLocationParam(raw: string | null): string {
   const normalized = raw.toLowerCase();
   const exact = FUNNEL_LOCATION_OPTIONS.find((o) => o.id === normalized);
   if (exact) return exact.id;
-  if (normalized.includes("austin") || normalized.includes("6th")) return "east-6th";
+  if (normalized.includes("austin") || normalized.includes("6th"))
+    return "east-6th";
   if (normalized.includes("uptown")) return "uptown-dallas";
   return "bishop-arts";
 }
@@ -73,7 +78,7 @@ interface FunnelFlowProps {
     lead: CrmLead,
     submission: CafeFunnelSubmission,
     scored: CafeLeadScoreResult,
-    checkInSlot: string
+    checkInSlot: string,
   ) => void;
   onSlotHeld: (leadId: string, slot: string) => void;
   onInspectInCrm: () => void;
@@ -107,12 +112,13 @@ export function FunnelFlow({
   const [step, setStep] = useState(1);
   const [spaceId, setSpaceId] = useState(initialSpace);
   const [sizeId, setSizeId] = useState(
-    initialSpace === "day-pass-individual" || initialSpace === "monthly-membership"
+    initialSpace === "day-pass-individual" ||
+      initialSpace === "monthly-membership"
       ? "solo"
-      : "mid-team"
+      : "mid-team",
   );
   const [durationId, setDurationId] = useState<string>(
-    initialSpace === "monthly-membership" ? "monthly" : "4h"
+    initialSpace === "monthly-membership" ? "monthly" : "4h",
   );
   const [locationId, setLocationId] = useState(initialLocation);
   const [cateringId, setCateringId] = useState("pastry-spread");
@@ -163,10 +169,24 @@ export function FunnelFlow({
       company: company.trim() || undefined,
       notes: notes.trim() || undefined,
     }),
-    [spaceId, sizeId, locationId, cateringId, preferredDate, fullName, email, phone, company, notes]
+    [
+      spaceId,
+      sizeId,
+      locationId,
+      cateringId,
+      preferredDate,
+      fullName,
+      email,
+      phone,
+      company,
+      notes,
+    ],
   );
 
-  const liveScore = useMemo(() => scoreCafeLead(draftSubmission), [draftSubmission]);
+  const liveScore = useMemo(
+    () => scoreCafeLead(draftSubmission),
+    [draftSubmission],
+  );
 
   function handlePrefillSample() {
     setFullName("Maya Callahan");
@@ -174,7 +194,9 @@ export function FunnelFlow({
     setPhone("(214) 555-0194");
     setCompany("Brightleaf Design Studio");
     setPreferredDate("Thursday, May 14");
-    setNotes("Need 4K wireless screen + oat cortados ready before our 9:30 AM client review.");
+    setNotes(
+      "Need 4K wireless screen + oat cortados ready before our 9:30 AM client review.",
+    );
     setError("");
   }
 
@@ -209,10 +231,13 @@ export function FunnelFlow({
 
     const scored = scoreCafeLead(finalSubmission);
     const locationObj =
-      LOCATIONS.find((l) => l.id === finalSubmission.locationId) ?? LOCATIONS[0];
-    const sizeObj = FUNNEL_SIZE_OPTIONS.find((s) => s.id === finalSubmission.sizeId);
+      LOCATIONS.find((l) => l.id === finalSubmission.locationId) ??
+      LOCATIONS[0];
+    const sizeObj = FUNNEL_SIZE_OPTIONS.find(
+      (s) => s.id === finalSubmission.sizeId,
+    );
     const cateringObj = FUNNEL_CATERING_OPTIONS.find(
-      (c) => c.id === finalSubmission.cateringId
+      (c) => c.id === finalSubmission.cateringId,
     );
     const leadId = `hd-live-${Date.now().toString().slice(-4)}`;
     const defaultSlot = "9:30 AM";
@@ -247,20 +272,15 @@ export function FunnelFlow({
   function handleSelectSlot(slot: string) {
     if (!submittedState) return;
     setSubmittedState((prev) =>
-      prev ? { ...prev, checkInSlot: slot, slotConfirmed: true } : prev
+      prev ? { ...prev, checkInSlot: slot, slotConfirmed: true } : prev,
     );
     onSlotHeld(submittedState.leadId, slot);
   }
 
   if (submittedState) {
-    const webhookPayload = {
-      ...buildWebhookPayload(submittedState.submission, submittedState.scored),
-      checkInSlot: submittedState.checkInSlot,
-      slotHeld: submittedState.slotConfirmed,
-    };
     const smsText = buildSmsPreview(
       submittedState.submission,
-      submittedState.scored
+      submittedState.scored,
     );
     const locObj =
       LOCATIONS.find((l) => l.id === submittedState.submission.locationId) ??
@@ -278,14 +298,14 @@ export function FunnelFlow({
           <div className="grid lg:grid-cols-12">
             {/* Estimate summary */}
             <div className="p-6 sm:p-8 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-terracotta/25 bg-terracotta-soft px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-terracotta">
+              <div className="inline-flex items-center gap-2 rounded-full border border-terracotta/25 bg-terracotta-soft px-3 py-1 text-[12px] font-semibold text-terracotta">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Synced Live to Hospitality GHL CRM
+                Sent to the CRM
               </div>
 
               <h2 className="mt-4 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
                 {submittedState.scored.recommendedPass}{" "}
-                <span className="italic text-terracotta">matched</span> for{" "}
+                <span className="text-terracotta">matched</span> for{" "}
                 {submittedState.submission.fullName.split(" ")[0]}.
               </h2>
 
@@ -294,34 +314,30 @@ export function FunnelFlow({
                 <span className="font-semibold text-charcoal">
                   {submittedState.scored.routingQueue}
                 </span>
-                . Your tentative hold and Wi-Fi pass preview have been pushed to the
-                interactive GHL CRM tab.
+                . Your tentative hold and Wi-Fi pass preview have been pushed to
+                the interactive CRM tab.
               </p>
 
               {/* Metrics row */}
               <div className="mt-6 grid grid-cols-3 gap-3">
                 <div className="rounded-[14px] border border-line bg-stone p-3.5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-ink">
-                    Est. Booking
-                  </p>
-                  <p className="mt-1 font-mono text-xl font-bold tabular-nums text-terracotta sm:text-2xl">
+                  <p className="text-[12px] text-muted-ink">Est. Booking</p>
+                  <p className="mt-1 text-xl font-bold tabular-nums text-terracotta sm:text-2xl">
                     {formatUsd(submittedState.scored.estimatedValueUsd)}
                   </p>
                 </div>
                 <div className="rounded-[14px] border border-line bg-stone p-3.5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-ink">
-                    Lead Score
-                  </p>
-                  <p className="mt-1 font-mono text-xl font-bold tabular-nums text-charcoal sm:text-2xl">
+                  <p className="text-[12px] text-muted-ink">Lead Score</p>
+                  <p className="mt-1 text-xl font-bold tabular-nums text-charcoal sm:text-2xl">
                     {submittedState.scored.score}
-                    <span className="text-xs font-medium text-muted-ink">/99</span>
+                    <span className="text-xs font-medium text-muted-ink">
+                      /99
+                    </span>
                   </p>
                 </div>
                 <div className="rounded-[14px] border border-line bg-stone p-3.5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-ink">
-                    Priority
-                  </p>
-                  <p className="mt-1 font-mono text-xl font-bold text-charcoal sm:text-2xl">
+                  <p className="text-[12px] text-muted-ink">Priority</p>
+                  <p className="mt-1 text-xl font-bold text-charcoal sm:text-2xl">
                     {submittedState.scored.tier}
                   </p>
                 </div>
@@ -342,14 +358,17 @@ export function FunnelFlow({
             {/* Check-In Time Picker */}
             <div className="border-t border-line bg-stone p-6 sm:p-8 lg:col-span-5 lg:border-l lg:border-t-0">
               <div className="flex items-center gap-2 text-charcoal">
-                <CalendarClock className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                <CalendarClock
+                  className="h-4 w-4 text-terracotta"
+                  aria-hidden="true"
+                />
                 <h3 className="font-sans text-sm font-bold">
                   Hold a Check-In Time Slot
                 </h3>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-muted-ink">
-                {locObj.name} · {submittedState.submission.preferredDate}. Tap any
-                slot to update the hold inside GHL CRM.
+                {locObj.name} · {submittedState.submission.preferredDate}. Tap
+                any slot to update the hold inside CRM.
               </p>
 
               <div className="mt-4 grid grid-cols-3 gap-2">
@@ -360,7 +379,7 @@ export function FunnelFlow({
                       key={slot}
                       type="button"
                       onClick={() => handleSelectSlot(slot)}
-                      className={`rounded-[10px] border px-2.5 py-2.5 font-mono text-xs font-semibold transition-colors ${
+                      className={`rounded-[10px] border px-2.5 py-2.5 text-xs font-semibold transition-colors ${
                         isSelected
                           ? "border-terracotta bg-terracotta text-white shadow-sm"
                           : "border-line bg-white text-charcoal hover:border-terracotta/50 hover:text-terracotta"
@@ -373,9 +392,12 @@ export function FunnelFlow({
               </div>
 
               {submittedState.slotConfirmed && (
-                <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] font-semibold text-terracotta">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {submittedState.checkInSlot} check-in held in GHL CRM
+                <p className="mt-3 flex items-center gap-1.5 text-[12px] font-semibold text-terracotta">
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {submittedState.checkInSlot} check-in held in CRM
                 </p>
               )}
 
@@ -385,7 +407,7 @@ export function FunnelFlow({
                   onClick={onInspectInCrm}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-terracotta px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-terracotta-hover"
                 >
-                  Inspect in GHL CRM
+                  See it in the CRM
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
@@ -403,12 +425,10 @@ export function FunnelFlow({
           </div>
         </motion.div>
 
-        {/* Live Automation Trace */}
-        <AutomationTrace
-          payload={webhookPayload}
-          smsText={smsText}
-          recipientPhone={submittedState.submission.phone}
-          wifiCode={`HEARTH-${submittedState.checkInSlot.replace(/[:\s]/g, "").slice(0, 4)}`}
+        <NextSteps
+          {...CRM_LOOK}
+          name={submittedState.submission.fullName.split(" ")[0]}
+          message={smsText}
         />
       </div>
     );
@@ -439,13 +459,13 @@ export function FunnelFlow({
                             : "bg-white text-muted-ink hover:text-charcoal"
                       }`}
                     >
-                      <span className="font-mono text-[10px]">0{meta.index}</span>
+                      <span className="text-[12px]">0{meta.index}</span>
                       <span className="hidden sm:inline">{meta.short}</span>
                     </button>
                   );
                 })}
               </div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-ink">
+              <span className="text-[12px] text-muted-ink">
                 Step {step} of 4
               </span>
             </div>
@@ -462,12 +482,12 @@ export function FunnelFlow({
               >
                 {step === 1 && (
                   <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-terracotta">
+                    <p className="text-[12px] font-semibold text-terracotta">
                       Step 01 · Choose Your Mode
                     </p>
                     <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
                       What kind of{" "}
-                      <span className="italic text-terracotta">workspace</span> do you
+                      <span className="text-terracotta">workspace</span> do you
                       need?
                     </h2>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -490,7 +510,7 @@ export function FunnelFlow({
                               </span>
                               {option.badge && (
                                 <span
-                                  className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                                     selected
                                       ? "bg-terracotta text-white"
                                       : "bg-stone text-terracotta"
@@ -512,12 +532,12 @@ export function FunnelFlow({
 
                 {step === 2 && (
                   <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-terracotta">
+                    <p className="text-[12px] font-semibold text-terracotta">
                       Step 02 · Capacity &amp; Window
                     </p>
                     <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
-                      How many <span className="italic text-terracotta">guests</span> &amp;
-                      for how long?
+                      How many <span className="text-terracotta">guests</span>{" "}
+                      &amp; for how long?
                     </h2>
 
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -537,7 +557,9 @@ export function FunnelFlow({
                             <div className="flex items-center gap-2">
                               <Users
                                 className={`h-4 w-4 ${
-                                  selected ? "text-terracotta" : "text-muted-ink"
+                                  selected
+                                    ? "text-terracotta"
+                                    : "text-muted-ink"
                                 }`}
                                 aria-hidden="true"
                               />
@@ -555,7 +577,7 @@ export function FunnelFlow({
 
                     <div className="mt-6 grid gap-4 sm:grid-cols-2">
                       <div>
-                        <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-ink">
+                        <p className="mb-2 text-[12px] font-semibold text-muted-ink">
                           Duration
                         </p>
                         <div className="grid grid-cols-2 gap-2">
@@ -581,7 +603,7 @@ export function FunnelFlow({
                       <div>
                         <label
                           htmlFor="funnel-preferred-date"
-                          className="mb-2 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-ink"
+                          className="mb-2 block text-[12px] font-semibold text-muted-ink"
                         >
                           Preferred Day
                         </label>
@@ -600,15 +622,16 @@ export function FunnelFlow({
 
                 {step === 3 && (
                   <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-terracotta">
+                    <p className="text-[12px] font-semibold text-terracotta">
                       Step 03 · Hub &amp; Espresso Bar
                     </p>
                     <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
-                      Pick a <span className="italic text-terracotta">neighborhood</span>{" "}
+                      Pick a{" "}
+                      <span className="text-terracotta">neighborhood</span>{" "}
                       &amp; coffee catering.
                     </h2>
 
-                    <p className="mt-6 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-ink">
+                    <p className="mt-6 text-[12px] font-semibold text-muted-ink">
                       Location
                     </p>
                     <div className="mt-2.5 grid gap-3 sm:grid-cols-3">
@@ -632,7 +655,7 @@ export function FunnelFlow({
                               />
                               {option.label}
                             </span>
-                            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-ink">
+                            <p className="mt-1.5 text-[12px] leading-relaxed text-muted-ink">
                               {option.description}
                             </p>
                           </button>
@@ -640,7 +663,7 @@ export function FunnelFlow({
                       })}
                     </div>
 
-                    <p className="mt-6 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-ink">
+                    <p className="mt-6 text-[12px] font-semibold text-muted-ink">
                       Coffee &amp; Bakery Catering
                     </p>
                     <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
@@ -666,12 +689,12 @@ export function FunnelFlow({
                                 {option.label}
                               </span>
                               {option.badge && (
-                                <span className="font-mono text-[10px] font-semibold text-terracotta">
+                                <span className="text-[12px] font-semibold text-terracotta">
                                   {option.badge}
                                 </span>
                               )}
                             </div>
-                            <p className="mt-1 text-[11px] text-muted-ink">
+                            <p className="mt-1 text-[12px] text-muted-ink">
                               {option.description}
                             </p>
                           </button>
@@ -685,12 +708,14 @@ export function FunnelFlow({
                   <div>
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-terracotta">
-                          Step 04 · Instant Match &amp; CRM Sync
+                        <p className="text-[12px] font-semibold text-terracotta">
+                          Your details
                         </p>
                         <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
                           Where should we send your{" "}
-                          <span className="italic text-terracotta">pass &amp; Wi-Fi</span>{" "}
+                          <span className="text-terracotta">
+                            pass &amp; Wi-Fi
+                          </span>{" "}
                           code?
                         </h2>
                       </div>
@@ -698,7 +723,7 @@ export function FunnelFlow({
                       <button
                         type="button"
                         onClick={handlePrefillSample}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-terracotta/35 bg-terracotta-soft px-3.5 py-1.5 font-mono text-[11px] font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-white"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-terracotta/35 bg-terracotta-soft px-3.5 py-1.5 text-[12px] font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-white"
                       >
                         <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         Prefill sample member
@@ -709,7 +734,7 @@ export function FunnelFlow({
                       <div>
                         <label
                           htmlFor="funnel-name"
-                          className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-ink"
+                          className="mb-1.5 block text-[12px] font-semibold text-muted-ink"
                         >
                           Full Name *
                         </label>
@@ -725,7 +750,7 @@ export function FunnelFlow({
                       <div>
                         <label
                           htmlFor="funnel-company"
-                          className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-ink"
+                          className="mb-1.5 block text-[12px] font-semibold text-muted-ink"
                         >
                           Team / Company
                         </label>
@@ -741,7 +766,7 @@ export function FunnelFlow({
                       <div>
                         <label
                           htmlFor="funnel-email"
-                          className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-ink"
+                          className="mb-1.5 block text-[12px] font-semibold text-muted-ink"
                         >
                           Email *
                         </label>
@@ -757,7 +782,7 @@ export function FunnelFlow({
                       <div>
                         <label
                           htmlFor="funnel-phone"
-                          className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-ink"
+                          className="mb-1.5 block text-[12px] font-semibold text-muted-ink"
                         >
                           Mobile for SMS Pass *
                         </label>
@@ -775,7 +800,7 @@ export function FunnelFlow({
                     <div className="mt-4">
                       <label
                         htmlFor="funnel-notes"
-                        className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-ink"
+                        className="mb-1.5 block text-[12px] font-semibold text-muted-ink"
                       >
                         AV / Espresso Preferences
                       </label>
@@ -811,8 +836,8 @@ export function FunnelFlow({
                   Back
                 </button>
               ) : (
-                <span className="font-mono text-[11px] text-muted-ink">
-                  Demo mode · Instant local CRM sync
+                <span className="text-[12px] text-muted-ink">
+                  This is a demo
                 </span>
               )}
 
@@ -831,7 +856,7 @@ export function FunnelFlow({
                   className="inline-flex items-center gap-2 rounded-[10px] bg-terracotta px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-terracotta-hover"
                 >
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  Get Estimate &amp; Sync to CRM
+                  See my estimate
                 </button>
               )}
             </div>
@@ -843,10 +868,10 @@ export function FunnelFlow({
       <aside className="lg:col-span-4">
         <div className="cafe-grid-dark sticky top-24 rounded-[24px] border border-white/12 bg-charcoal p-6 text-white shadow-[0_24px_60px_-28px_rgba(36,35,33,0.6)]">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-terracotta-light">
+            <span className="text-[12px] font-semibold text-terracotta-light">
               Live Quote Preview
             </span>
-            <span className="rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+            <span className="rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-0.5 text-[12px] font-semibold text-white">
               Score {liveScore.score}
             </span>
           </div>
@@ -856,10 +881,10 @@ export function FunnelFlow({
           </h3>
 
           <div className="mt-5 flex items-baseline justify-between border-y border-white/12 py-4">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-inverse">
+            <span className="text-[12px] text-muted-inverse">
               Estimated Total
             </span>
-            <span className="font-mono text-3xl font-bold tabular-nums text-white">
+            <span className="text-3xl font-bold tabular-nums text-white">
               {formatUsd(liveScore.estimatedValueUsd)}
             </span>
           </div>
@@ -877,9 +902,7 @@ export function FunnelFlow({
           </ul>
 
           <div className="mt-5 rounded-[12px] border border-white/12 bg-charcoal-elevated p-3.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-inverse">
-              GHL Routing Queue
-            </p>
+            <p className="text-[12px] text-muted-inverse">Routing queue</p>
             <p className="mt-1 text-xs font-semibold text-white">
               {liveScore.routingQueue}
             </p>

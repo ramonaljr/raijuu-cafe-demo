@@ -78,7 +78,7 @@ export function PremiumNav() {
     <header className="sticky top-0 z-40 w-full">
       {/* Warm-grey utility strip matching Workspace Coffee One */}
       <div className="border-b border-line bg-stone text-charcoal">
-        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-4 px-5 text-[11px] sm:px-8 lg:px-12">
+        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-4 px-5 text-[12px] sm:px-8 lg:px-12">
           <p className="truncate font-medium tracking-[0.02em] text-muted-ink">
             Coffee &amp; Coworking · Dallas, TX
           </p>
@@ -95,7 +95,7 @@ export function PremiumNav() {
             />
             <a
               href={BRAND.phoneHref}
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tabular-nums text-charcoal transition-colors hover:text-terracotta"
+              className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold tabular-nums text-charcoal transition-colors hover:text-terracotta"
             >
               <Phone className="h-3 w-3 text-terracotta" aria-hidden="true" />
               <span className="hidden sm:inline">Hotline:</span> {BRAND.phone}
@@ -211,7 +211,7 @@ export function PremiumNav() {
                       }`}
                     >
                       <span>{item.label}</span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-ink">
+                      <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted-ink">
                         Jump
                       </span>
                     </a>

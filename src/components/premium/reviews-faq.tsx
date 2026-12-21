@@ -14,6 +14,7 @@ import {
 
 export function ReviewsFaq() {
   const reducedMotion = useSafeReducedMotion();
+  const [reviewsPaused, setReviewsPaused] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
   return (
@@ -34,19 +35,23 @@ export function ReviewsFaq() {
             </p>
           </div>
 
-          <div className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 lg:gap-8">
-            {EDITORIAL_REVIEWS.map((review, idx) => (
-              <motion.article
-                key={review.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={
-                  reducedMotion
-                    ? { duration: 0 }
-                    : { duration: 0.45, delay: idx * 0.05 }
-                }
-                className="flex w-[86vw] max-w-[400px] shrink-0 snap-start flex-row gap-4 sm:w-[390px] sm:gap-5"
+        </div>
+
+        <div
+          className={`mt-10 ${reducedMotion ? "no-scrollbar overflow-x-auto" : "overflow-hidden"}`}
+        >
+          <div
+            className={reducedMotion ? "flex w-max" : "cafe-reviews"}
+            data-paused={reviewsPaused}
+          >
+            {(reducedMotion
+              ? EDITORIAL_REVIEWS
+              : [...EDITORIAL_REVIEWS, ...EDITORIAL_REVIEWS]
+            ).map((review, idx) => (
+              <article
+                key={`${review.id}-${idx}`}
+                aria-hidden={idx >= EDITORIAL_REVIEWS.length ? true : undefined}
+                className="mr-6 flex w-[86vw] max-w-[400px] shrink-0 lg:mr-10 flex-row gap-4 sm:w-[390px] sm:gap-5"
               >
                 <div className="relative h-[180px] w-[128px] shrink-0 overflow-hidden bg-stone-deep sm:h-[196px] sm:w-[148px]">
                   <img
@@ -78,10 +83,22 @@ export function ReviewsFaq() {
                     </span>
                   </p>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
         </div>
+
+        {!reducedMotion && (
+          <div className="mx-auto mt-8 max-w-[1440px] px-5 sm:px-8 lg:px-12">
+            <button
+              type="button"
+              onClick={() => setReviewsPaused((v) => !v)}
+              className="border border-line-strong px-4 py-2 text-[12.5px] font-semibold text-charcoal transition-colors hover:border-charcoal"
+            >
+              {reviewsPaused ? "Play reviews" : "Pause reviews"}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Section 10: Before you visit (Split left serif heading + right hairline + accordion) */}

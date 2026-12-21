@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import {
-  JetBrains_Mono,
-  Merriweather,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Geist, Merriweather } from "next/font/google";
 import { DemoSwitcher } from "@/components/demo-switcher";
+import { PageMotion } from "@/components/page-motion";
 import { BRAND } from "@/lib/hearth-data";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -20,13 +16,6 @@ const merriweather = Merriweather({
   weight: ["400", "700"],
   style: ["normal", "italic"],
   variable: "--font-serif",
-  display: "swap",
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-mono",
   display: "swap",
 });
 
@@ -47,10 +36,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${merriweather.variable} ${jetBrainsMono.variable}`}
+      className={`${geist.variable} ${merriweather.variable}`}
     >
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         {children}
+        <PageMotion />
         <DemoSwitcher />
       </body>
     </html>

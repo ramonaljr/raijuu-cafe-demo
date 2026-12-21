@@ -176,7 +176,7 @@ export function AppLocationsGallery() {
                           className="overflow-hidden"
                         >
                           <div className="mt-4 border border-line bg-stone p-4 text-[12.5px] leading-relaxed text-charcoal">
-                            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-terracotta">
+                            <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-terracotta">
                               Live Snapshot · {loc.openSeats} open seats ·{" "}
                               {loc.boothsOpen} booths
                             </p>
@@ -238,7 +238,7 @@ export function AppLocationsGallery() {
                     tile.objectPosition ?? "object-center"
                   }`}
                 />
-                <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/75 via-charcoal/25 to-transparent px-4 py-3 text-[11.5px] font-medium text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/75 via-charcoal/25 to-transparent px-4 py-3 text-[12px] font-medium text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                   {tile.caption}
                 </figcaption>
               </motion.figure>
@@ -274,7 +274,7 @@ export function AppLocationsGallery() {
               </button>
             </div>
             {socialNotice && (
-              <p className="font-mono text-[11px] text-terracotta">
+              <p className="font-mono text-[12px] text-terracotta">
                 {socialNotice}
               </p>
             )}

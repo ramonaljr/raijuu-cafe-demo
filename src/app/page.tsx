@@ -1,4 +1,5 @@
 import { AppLocationsGallery } from "@/components/premium/app-locations-gallery";
+import { DayInWords } from "@/components/premium/day-in-words";
 import { HeroWorkspace } from "@/components/premium/hero-workspace";
 import { HowMenu } from "@/components/premium/how-menu";
 import { PassBuilder } from "@/components/premium/pass-builder";
@@ -13,6 +14,7 @@ export default function HomePage() {
       <PremiumNav />
       <main>
         <HeroWorkspace />
+        <DayInWords />
         <PassBuilder />
         <HowMenu />
         <AppLocationsGallery />

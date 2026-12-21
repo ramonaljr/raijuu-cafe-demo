@@ -105,7 +105,7 @@ export function PassBuilder() {
             </p>
           </div>
 
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-ink">
+          <p className="font-mono text-[12px] font-medium uppercase tracking-[0.14em] text-muted-ink">
             Power &amp; 1 Gbps Wi-Fi included at every seat
           </p>
         </div>
@@ -159,7 +159,7 @@ export function PassBuilder() {
                       className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
                     {card.badge && (
-                      <span className="absolute left-2.5 top-2.5 bg-charcoal/90 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white">
+                      <span className="absolute left-2.5 top-2.5 bg-charcoal/90 px-2 py-0.5 font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-white">
                         {card.badge}
                       </span>
                     )}
@@ -217,7 +217,7 @@ export function PassBuilder() {
           <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-3 sm:p-7 lg:col-span-8 lg:items-center">
             {/* Location selector */}
             <div>
-              <p className="mb-2.5 inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-ink">
+              <p className="mb-2.5 inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-ink">
                 <MapPin className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
                 Location
               </p>
@@ -241,7 +241,7 @@ export function PassBuilder() {
                   );
                 })}
               </div>
-              <p className="mt-2 font-mono text-[10.5px] tabular-nums text-muted-ink">
+              <p className="mt-2 font-mono text-[12px] tabular-nums text-muted-ink">
                 {selectedLocation.openSeats} open seats ·{" "}
                 {selectedLocation.boothsOpen} booths
               </p>
@@ -252,7 +252,7 @@ export function PassBuilder() {
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <label
                   htmlFor="pass-duration-slider"
-                  className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-ink"
+                  className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-ink"
                 >
                   <Clock className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
                   Duration
@@ -279,7 +279,7 @@ export function PassBuilder() {
                     onChange={(e) => setQuantity(Number(e.target.value))}
                     className="cafe-slider"
                   />
-                  <div className="mt-1.5 flex justify-between font-mono text-[10px] tabular-nums text-muted-ink">
+                  <div className="mt-1.5 flex justify-between font-mono text-[12px] tabular-nums text-muted-ink">
                     <span>1 {estimate.billingUnit}</span>
                     <span>
                       {estimate.maxQuantity}{" "}
@@ -292,7 +292,7 @@ export function PassBuilder() {
 
             {/* Optional Barista Tab */}
             <div>
-              <p className="mb-2.5 inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-ink">
+              <p className="mb-2.5 inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-ink">
                 <Coffee className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
                 Barista Tab
               </p>
@@ -320,7 +320,7 @@ export function PassBuilder() {
                   />
                 </span>
               </button>
-              <p className="mt-1.5 text-[11px] text-muted-ink">
+              <p className="mt-1.5 text-[12px] text-muted-ink">
                 Optional espresso &amp; pastry credit.
               </p>
             </div>
@@ -329,7 +329,7 @@ export function PassBuilder() {
           {/* Right compact charcoal total strip */}
           <div className="flex flex-col justify-between gap-4 bg-charcoal p-6 text-white sm:flex-row sm:items-center sm:p-7 lg:col-span-4 lg:flex-col lg:items-stretch">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-inverse">
+              <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-muted-inverse">
                 Estimated Total · {selectedLocation.neighborhood}
               </p>
               <div className="mt-1 flex items-baseline gap-2">
@@ -351,7 +351,7 @@ export function PassBuilder() {
                   {estimate.label.split("·")[0].trim()}
                 </span>
               </div>
-              <p className="mt-2 text-[11.5px] leading-snug text-white/75">
+              <p className="mt-2 text-[12px] leading-snug text-white/75">
                 {estimate.note}
               </p>
             </div>

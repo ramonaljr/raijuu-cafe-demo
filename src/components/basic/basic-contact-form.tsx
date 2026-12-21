@@ -57,7 +57,7 @@ export function BasicContactForm() {
         <div>
           <label
             htmlFor="basic-hearth-name"
-            className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-charcoal"
+            className="mb-1.5 block font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-charcoal"
           >
             Full name
           </label>
@@ -74,7 +74,7 @@ export function BasicContactForm() {
         <div>
           <label
             htmlFor="basic-hearth-email"
-            className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-charcoal"
+            className="mb-1.5 block font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-charcoal"
           >
             Email address
           </label>
@@ -94,7 +94,7 @@ export function BasicContactForm() {
         <div>
           <label
             htmlFor="basic-hearth-space"
-            className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-charcoal"
+            className="mb-1.5 block font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-charcoal"
           >
             Space needed
           </label>
@@ -113,7 +113,7 @@ export function BasicContactForm() {
         <div>
           <label
             htmlFor="basic-hearth-location"
-            className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-charcoal"
+            className="mb-1.5 block font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-charcoal"
           >
             Preferred location
           </label>
@@ -133,7 +133,7 @@ export function BasicContactForm() {
       <div>
         <label
           htmlFor="basic-hearth-notes"
-          className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-charcoal"
+          className="mb-1.5 block font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-charcoal"
         >
           Date, headcount, or coffee request (optional)
         </label>
@@ -155,7 +155,7 @@ export function BasicContactForm() {
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </button>
 
-      <p className="font-mono text-[11px] text-muted-ink">
+      <p className="font-mono text-[12px] text-muted-ink">
         Static brochure demo form · No real reservation or email is transmitted.
       </p>
     </form>

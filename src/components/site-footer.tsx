@@ -48,14 +48,14 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
                   : "Neighborhood coffee bars paired with quiet oak desks, acoustic call booths, and private meeting suites across Deep Ellum, Bishop Arts & Uptown, Dallas."}
               </p>
               <p
-                className={`mt-4 font-mono text-[11px] tracking-[0.04em] ${
+                className={`mt-4 font-mono text-[12px] tracking-[0.04em] ${
                   isLight ? "text-muted-ink" : "text-white/60"
                 }`}
               >
                 {BRAND.hours}
               </p>
               <p
-                className={`mt-1.5 font-mono text-[11px] tabular-nums ${
+                className={`mt-1.5 font-mono text-[12px] tabular-nums ${
                   isLight ? "text-charcoal" : "text-white/80"
                 }`}
               >
@@ -68,7 +68,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
               {/* 01 — Spaces */}
               <div>
                 <h3
-                  className={`font-mono text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                  className={`font-mono text-[12px] font-semibold uppercase tracking-[0.18em] ${
                     isLight ? "text-terracotta" : "text-muted-inverse"
                   }`}
                 >
@@ -101,7 +101,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
               {/* 02 — Locations */}
               <div>
                 <h3
-                  className={`font-mono text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                  className={`font-mono text-[12px] font-semibold uppercase tracking-[0.18em] ${
                     isLight ? "text-terracotta" : "text-muted-inverse"
                   }`}
                 >
@@ -147,7 +147,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
               {/* 03 — Demo Tiers */}
               <div className="col-span-2 sm:col-span-1">
                 <h3
-                  className={`font-mono text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                  className={`font-mono text-[12px] font-semibold uppercase tracking-[0.18em] ${
                     isLight ? "text-terracotta" : "text-muted-inverse"
                   }`}
                 >
@@ -223,7 +223,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
             {/* Newsletter Demo Form */}
             <div className="lg:col-span-4 lg:pl-6">
               <h3
-                className={`font-mono text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                className={`font-mono text-[12px] font-semibold uppercase tracking-[0.18em] ${
                   isLight ? "text-terracotta" : "text-muted-inverse"
                 }`}
               >
@@ -288,7 +288,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
               )}
 
               <p
-                className={`mt-3 font-mono text-[11px] ${
+                className={`mt-3 font-mono text-[12px] ${
                   isLight ? "text-muted-ink" : "text-white/45"
                 }`}
               >

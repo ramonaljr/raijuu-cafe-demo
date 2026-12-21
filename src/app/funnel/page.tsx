@@ -24,12 +24,12 @@ export default function FunnelPage() {
               className="hidden h-5 w-px bg-white/15 sm:block"
               aria-hidden="true"
             />
-            <span className="hidden items-center gap-1.5 rounded-full border border-terracotta/45 bg-terracotta/15 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-stone sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-terracotta/45 bg-terracotta/15 px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-stone sm:inline-flex">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-terracotta-light"
                 aria-hidden="true"
               />
-              Funnel + Hospitality GHL CRM Demo
+              Funnel + Hospitality CRM Demo
             </span>
           </div>
 
@@ -38,7 +38,10 @@ export default function FunnelPage() {
               href={BRAND.phoneHref}
               className="hidden items-center gap-1.5 font-mono text-xs font-medium text-white/85 transition-colors hover:text-terracotta-light md:inline-flex"
             >
-              <Phone className="h-3.5 w-3.5 text-terracotta-light" aria-hidden="true" />
+              <Phone
+                className="h-3.5 w-3.5 text-terracotta-light"
+                aria-hidden="true"
+              />
               {BRAND.phone}
             </a>
             <Link

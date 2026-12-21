@@ -99,7 +99,7 @@ export function HowMenu() {
             <div className="bg-canvas p-6 sm:p-10 lg:p-12">
               <div className="flex flex-col gap-4 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-terracotta">
+                  <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-terracotta">
                     Simple Check-In
                   </p>
                   <h2 className="mt-2 font-serif text-[clamp(1.8rem,2.8vw,2.5rem)] font-bold leading-[1.16] tracking-[-0.02em] text-charcoal">
@@ -133,7 +133,7 @@ export function HowMenu() {
                     }`}
                   >
                     <div>
-                      <span className="inline-flex items-center border border-terracotta px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-terracotta">
+                      <span className="inline-flex items-center border border-terracotta px-2.5 py-0.5 font-mono text-[12px] font-semibold tracking-[0.12em] text-terracotta">
                         {item.num}
                       </span>
                       <h3 className="mt-4 font-serif text-[20px] font-bold leading-snug text-charcoal">
@@ -282,7 +282,7 @@ export function HowMenu() {
 
           {/* Most popular picks: 3-column crisp menu grid */}
           <div className="mt-10">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-terracotta">
+            <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-terracotta">
               Most popular picks
             </p>
 
@@ -352,7 +352,7 @@ export function HowMenu() {
                   <div className="mt-8 border border-line bg-stone p-6 sm:p-8">
                     <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-terracotta">
+                        <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-terracotta">
                           Full Bar &amp; Kitchen
                         </p>
                         <p className="mt-1 text-sm text-muted-ink">
@@ -400,7 +400,7 @@ export function HowMenu() {
                                 {item.name}
                               </h4>
                               {item.dietary && (
-                                <span className="border border-line-strong bg-canvas px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-muted-ink">
+                                <span className="border border-line-strong bg-canvas px-1.5 py-0.5 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-ink">
                                   {item.dietary}
                                 </span>
                               )}

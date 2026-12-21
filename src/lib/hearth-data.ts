@@ -6,7 +6,7 @@ export const BRAND = {
   subtitle: "COFFEE & WORKSPACE",
   tagline: "Specialty Coffee Bar & Quiet Coworking across Dallas & Austin",
   description:
-    "Single-origin espresso, warm oak desks, acoustic call booths, and bookable meeting suites designed for unhurried deep work — pay by the hour, the day, or the month.",
+    "Single-origin espresso, warm oak desks, acoustic call booths, and bookable meeting suites designed for unhurried deep work, pay by the hour, the day, or the month.",
   city: "Dallas & Austin",
   phone: "(214) 555-0142",
   phoneHref: "tel:+12145550142",
@@ -354,7 +354,7 @@ export const FIRST_VISIT_STEPS: FirstVisitStep[] = [
     label: "Step 1",
     title: "Pick a seat or walk in",
     description:
-      "Reserve a desk, soundproof booth, or meeting suite online — or simply stroll in and check the live open-seat board.",
+      "Reserve a desk, soundproof booth, or meeting suite online, or simply stroll in and check the live open-seat board.",
   },
   {
     step: "02",
@@ -554,7 +554,7 @@ export const SPACE_ZONES: SpaceZone[] = [
     rateLabel: "Included w/ Day Pass",
     capacityLabel: "Check-in & specialty bar",
     description:
-      "Where your morning starts — friendly barista check-in, single-origin espresso, and flaky local viennoiserie.",
+      "Where your morning starts, friendly barista check-in, single-origin espresso, and flaky local viennoiserie.",
     image: MEDIA.coffeeLatte,
     alt: "Fresh cortado with latte art beside a golden croissant on a warm wooden cafe table",
   },
@@ -681,7 +681,7 @@ export const FAQS: FaqItem[] = [
     id: "concept-demo",
     question: "Is Hearth & Desk a real coffee shop booking site?",
     answer:
-      "No — Hearth & Desk is an interactive concept demo built to showcase hospitality website tiers, a live pass & room estimator, and an automated event-qualifier + CRM workflow. No real payments, bookings, or emails are processed.",
+      "No, Hearth & Desk is an interactive concept demo built to showcase hospitality website tiers, a live pass & room estimator, and an automated event-qualifier + CRM workflow. No real payments, bookings, or emails are processed.",
   },
 ];
 
@@ -1012,6 +1012,14 @@ export interface CrmLead {
   source: string;
   createdAtLabel: string;
   smsSent: boolean;
+  slot?: string;
+  live?: boolean;
+  messages?: {
+    id: string;
+    role: "in" | "out" | "auto" | "system";
+    text: string;
+    time: string;
+  }[];
 }
 
 export const CRM_INITIAL_LEADS: CrmLead[] = [
@@ -1494,7 +1502,7 @@ export const VISIT_FAQS: FaqItem[] = [
     id: "all-three-locations",
     question: "Can I work from all three locations?",
     answer:
-      "Yes. Day Passes and our $99 monthly Membership work seamlessly across Deep Ellum, Bishop Arts, and Uptown — check in at the coffee bar at whichever neighborhood fits your day.",
+      "Yes. Day Passes and our $99 monthly Membership work seamlessly across Deep Ellum, Bishop Arts, and Uptown, check in at the coffee bar at whichever neighborhood fits your day.",
   },
   {
     id: "unused-hours",

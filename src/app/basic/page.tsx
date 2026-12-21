@@ -28,7 +28,7 @@ export default function BasicCafePage() {
 
           <nav
             aria-label="Brochure navigation"
-            className="hidden items-center gap-7 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-ink md:flex"
+            className="hidden items-center gap-7 font-mono text-[12px] uppercase tracking-[0.14em] text-muted-ink md:flex"
           >
             <a href="#rates" className="transition-colors hover:text-charcoal">
               Rates
@@ -58,7 +58,7 @@ export default function BasicCafePage() {
         <section className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6">
-              <span className="inline-flex items-center gap-2 rounded-[6px] border border-terracotta/25 bg-terracotta-soft px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-terracotta">
+              <span className="inline-flex items-center gap-2 rounded-[6px] border border-terracotta/25 bg-terracotta-soft px-3 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-terracotta">
                 <span className="h-1.5 w-1.5 rounded-full bg-terracotta" aria-hidden="true" />
                 {BRAND.locationsCount} · Basic Brochure Tier
               </span>
@@ -123,7 +123,7 @@ export default function BasicCafePage() {
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-xl">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-terracotta">
+                <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-terracotta">
                   Workspace Rates
                 </p>
                 <h2 className="mt-2 font-serif text-3xl font-bold tracking-[-0.02em] text-charcoal sm:text-4xl">
@@ -141,7 +141,7 @@ export default function BasicCafePage() {
             <div className="mt-10 overflow-x-auto rounded-[12px] border border-line bg-white">
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-line bg-stone/60 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink">
+                  <tr className="border-b border-line bg-stone/60 font-mono text-[12px] uppercase tracking-[0.16em] text-muted-ink">
                     <th className="px-6 py-4 font-semibold">Pass / Space</th>
                     <th className="px-6 py-4 font-semibold">What&apos;s Included</th>
                     <th className="px-6 py-4 font-semibold text-right">Rate</th>
@@ -182,7 +182,7 @@ export default function BasicCafePage() {
                   key={tier.id}
                   className="rounded-[10px] border border-line bg-white px-5 py-4"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-ink">
+                  <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted-ink">
                     {tier.roomName}
                   </p>
                   <p className="mt-1 text-sm font-bold text-charcoal">
@@ -200,7 +200,7 @@ export default function BasicCafePage() {
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-terracotta">
+                <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-terracotta">
                   Coffee &amp; Bakery Bar
                 </p>
                 <h2 className="mt-2 font-serif text-3xl font-bold tracking-[-0.02em] text-charcoal sm:text-4xl">
@@ -224,7 +224,7 @@ export default function BasicCafePage() {
                   const items = CAFE_MENU.filter((m) => m.category === category);
                   return (
                     <div key={category}>
-                      <h3 className="border-b border-charcoal/15 pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta">
+                      <h3 className="border-b border-charcoal/15 pb-2 font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-terracotta">
                         {category}
                       </h3>
                       <ul className="divide-y divide-line">
@@ -237,7 +237,7 @@ export default function BasicCafePage() {
                               <p className="text-sm font-semibold text-charcoal">
                                 {item.name}
                                 {item.dietary ? (
-                                  <span className="ml-2 rounded bg-stone px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-muted-ink">
+                                  <span className="ml-2 rounded bg-stone px-1.5 py-0.5 font-mono text-[12px] font-medium uppercase tracking-[0.1em] text-muted-ink">
                                     {item.dietary}
                                   </span>
                                 ) : null}
@@ -264,7 +264,7 @@ export default function BasicCafePage() {
         <section id="reviews" className="border-t border-line bg-stone py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="max-w-xl">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-terracotta">
+              <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-terracotta">
                 Regulars &amp; Teams
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold tracking-[-0.02em] text-charcoal sm:text-4xl">
@@ -306,7 +306,7 @@ export default function BasicCafePage() {
                       <p className="text-sm font-semibold text-charcoal">
                         {review.name}
                       </p>
-                      <p className="font-mono text-[11px] text-muted-ink">
+                      <p className="font-mono text-[12px] text-muted-ink">
                         {review.role} · {review.planUsed}
                       </p>
                     </div>
@@ -321,7 +321,7 @@ export default function BasicCafePage() {
         <section id="inquiry" className="border-t border-line bg-white py-16 sm:py-24">
           <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-terracotta">
+              <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-terracotta">
                 Room &amp; Desk Inquiry
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold tracking-[-0.02em] text-charcoal sm:text-4xl">
