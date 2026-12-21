@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, MapPin } from "lucide-react";
 import { HearthLogo } from "@/components/hearth-logo";
-import { BRAND, LOCATIONS } from "@/lib/hearth-data";
+import { BRAND, DALLAS_LOCATIONS, LOCATIONS } from "@/lib/hearth-data";
 import { useHostBrand } from "@/lib/use-host-brand";
 
 interface SiteFooterProps {
@@ -25,12 +25,12 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
   }
 
   return (
-    <div className={isLight ? "bg-canvas" : "bg-canvas pt-6 sm:pt-10"}>
+    <div className={isLight ? "bg-canvas" : "bg-charcoal"}>
       <footer
         className={`pb-28 pt-16 sm:pt-20 ${
           isLight
             ? "border-t border-line bg-stone text-ink"
-            : "cafe-grid-dark rounded-t-[28px] bg-charcoal text-white sm:rounded-t-[36px]"
+            : "bg-[#303030] text-white"
         }`}
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -43,8 +43,9 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
                   isLight ? "text-muted-ink" : "text-muted-inverse"
                 }`}
               >
-                Neighborhood coffee bars paired with quiet oak desks, acoustic
-                call booths, and private meeting suites in Dallas &amp; Austin.
+                {isLight
+                  ? "Neighborhood coffee bars paired with quiet oak desks, acoustic call booths, and private meeting suites in Dallas & Austin."
+                  : "Neighborhood coffee bars paired with quiet oak desks, acoustic call booths, and private meeting suites across Deep Ellum, Bishop Arts & Uptown, Dallas."}
               </p>
               <p
                 className={`mt-4 font-mono text-[11px] tracking-[0.04em] ${
@@ -107,7 +108,18 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
                   <span className="text-terracotta-light">02</span> — Locations
                 </h3>
                 <ul className="mt-4 space-y-3 text-sm">
-                  {LOCATIONS.map((loc) => (
+                  {(isLight
+                    ? LOCATIONS.map((loc) => ({
+                        id: loc.id,
+                        name: loc.name,
+                        address: loc.address,
+                      }))
+                    : DALLAS_LOCATIONS.map((loc) => ({
+                        id: loc.id,
+                        name: loc.neighborhood,
+                        address: loc.address,
+                      }))
+                  ).map((loc) => (
                     <li key={loc.id} className="leading-snug">
                       <p
                         className={`inline-flex items-center gap-1.5 font-medium ${

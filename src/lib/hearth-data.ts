@@ -1157,3 +1157,379 @@ export const CRM_SIMULATED_LEADS: Omit<CrmLead, "id" | "createdAtLabel">[] = [
     smsSent: true,
   },
 ];
+
+/* -------------------------------------------------------------------------- */
+/* Workspace Coffee One 12-Section Editorial Data                             */
+/* -------------------------------------------------------------------------- */
+
+export interface PremiumPassCard {
+  id: WorkspacePassId | "membership";
+  title: string;
+  priceLabel: string;
+  unitLabel: string;
+  summary: string;
+  highlights: string[];
+  image: string;
+  badge?: string;
+}
+
+export const PREMIUM_PASS_CARDS: PremiumPassCard[] = [
+  {
+    id: "shared",
+    title: "Hourly Desk",
+    priceLabel: "$9",
+    unitLabel: "/ hour",
+    summary: "Pay only for the time you sit — wide oak tables, power & gigabit Wi-Fi.",
+    highlights: ["Power at every seat", "1 Gbps symmetrical Wi-Fi", "Free water refills"],
+    image: MEDIA.heroCafe,
+  },
+  {
+    id: "day-pass",
+    title: "Day Pass",
+    priceLabel: "$32",
+    unitLabel: "/ day",
+    summary: "Open-to-close seating with one handcrafted barista drink included.",
+    highlights: ["1 drink included", "90 min booth credit", "Lockers & B&W printing"],
+    image: MEDIA.zoneQuiet,
+    badge: "Most popular",
+  },
+  {
+    id: "booth",
+    title: "Private Booth",
+    priceLabel: "$18",
+    unitLabel: "/ hour",
+    summary: "Sound-treated solo booth for client calls, interviews, and deep focus.",
+    highlights: ["STC-38 acoustic walls", "27\" USB-C display", "Warm key-light sconce"],
+    image: MEDIA.zoneBooth,
+  },
+  {
+    id: "membership",
+    title: "Monthly Membership",
+    priceLabel: "$99",
+    unitLabel: "/ month",
+    summary: "40 shared desk hours, 4 private booth hours & 10% off the coffee bar.",
+    highlights: ["All 3 Dallas locations", "40 shared desk hrs", "4 private booth hrs"],
+    image: MEDIA.meetingRoom,
+    badge: "Best value",
+  },
+];
+
+export interface WhyWorkBenefit {
+  id: string;
+  icon: "volume" | "desk" | "clock" | "utensils" | "droplets" | "door";
+  title: string;
+  description: string;
+}
+
+export const WHY_WORK_BENEFITS: WhyWorkBenefit[] = [
+  {
+    id: "quiet",
+    icon: "volume",
+    title: "Work without the café noise",
+    description:
+      "Low-volume zones at every location, built for reading, study and deep work.",
+  },
+  {
+    id: "space",
+    icon: "desk",
+    title: "Space to spread out",
+    description:
+      "Tables sized for a laptop, a notebook and your chargers, with room left for your coffee.",
+  },
+  {
+    id: "pay-time",
+    icon: "clock",
+    title: "Pay for time, not for a drink",
+    description:
+      "With hourly seating, you pay for the time you use. You can order a drink whenever you feel like one.",
+  },
+  {
+    id: "dining",
+    icon: "utensils",
+    title: "A Separate Dining Area",
+    description:
+      "Eat in the separate dining area, and ask our team to watch your seat while you step away. Keep valuables with you.",
+  },
+  {
+    id: "water",
+    icon: "droplets",
+    title: "Free water refills",
+    description:
+      "Filtered water is available throughout your visit, and refills are free.",
+  },
+  {
+    id: "booth",
+    icon: "door",
+    title: "A booth or room when needed",
+    description:
+      "If you have a longer call or need to meet with your team, you can book a private booth or meeting room without leaving the café.",
+  },
+];
+
+export interface PopularMenuPick {
+  id: string;
+  name: string;
+  note: string;
+  price: string;
+}
+
+export const POPULAR_MENU_PICKS: PopularMenuPick[] = [
+  {
+    id: "honey-oat-latte",
+    name: "Honey oat latte",
+    note: "Espresso with steamed oat milk and honey.",
+    price: "$6.25",
+  },
+  {
+    id: "batch-brew",
+    name: "Batch brew",
+    note: "A rotating filter coffee, brewed at the counter.",
+    price: "$4.00",
+  },
+  {
+    id: "iced-matcha",
+    name: "Iced matcha",
+    note: "Whisked matcha over ice with milk.",
+    price: "$6.50",
+  },
+  {
+    id: "breakfast-taco",
+    name: "Breakfast taco",
+    note: "Egg, cheddar and salsa in a warm flour tortilla.",
+    price: "$6.75",
+  },
+  {
+    id: "almond-croissant",
+    name: "Almond croissant",
+    note: "Buttery croissant filled with almond cream.",
+    price: "$5.25",
+  },
+];
+
+export interface DallasLocationCard {
+  id: string;
+  funnelLocationId: string;
+  neighborhood: string;
+  address: string;
+  phone: string;
+  phoneHref: string;
+  hours: string;
+  openSeats: number;
+  boothsOpen: number;
+  roomsOpen: number;
+  parkingNote: string;
+  image: string;
+  alt: string;
+}
+
+export const DALLAS_LOCATIONS: DallasLocationCard[] = [
+  {
+    id: "deep-ellum",
+    funnelLocationId: "bishop-arts",
+    neighborhood: "Deep Ellum",
+    address: "2600 Elm St, Dallas, TX 75226, USA",
+    phone: "(214) 555-0142",
+    phoneHref: "tel:+12145550142",
+    hours: "Mon–Fri 7am–6pm · Sat–Sun 8am–4pm",
+    openSeats: 16,
+    boothsOpen: 2,
+    roomsOpen: 1,
+    parkingNote: "Validated 2-hr garage on Commerce St & bike racks out front.",
+    image: MEDIA.heroCafe,
+    alt: "Deep Ellum Hearth & Desk espresso bar and wide wooden coworking tables",
+  },
+  {
+    id: "bishop-arts",
+    funnelLocationId: "bishop-arts",
+    neighborhood: "Bishop Arts",
+    address: "400 N Bishop Ave, Dallas, TX 75208, USA",
+    phone: "(214) 555-0173",
+    phoneHref: "tel:+12145550173",
+    hours: "Mon–Fri 7am–6pm · Sat–Sun 8am–4pm",
+    openSeats: 14,
+    boothsOpen: 2,
+    roomsOpen: 1,
+    parkingNote: "Free neighborhood street parking along N Bishop & W 7th St.",
+    image: MEDIA.zoneBooth,
+    alt: "Bishop Arts shared oak tables with remote workers in natural daylight",
+  },
+  {
+    id: "uptown",
+    funnelLocationId: "uptown-dallas",
+    neighborhood: "Uptown",
+    address: "2500 McKinney Ave, Dallas, TX 75204, USA",
+    phone: "(214) 555-0126",
+    phoneHref: "tel:+12145550126",
+    hours: "Mon–Fri 7am–5pm · Sat–Sun 8am–3pm",
+    openSeats: 18,
+    boothsOpen: 3,
+    roomsOpen: 2,
+    parkingNote: "Underground deck access off Fairmount St; M-Line trolley stop outside.",
+    image: MEDIA.meetingRoom,
+    alt: "Uptown sunlit boardroom overlooking the Dallas skyline",
+  },
+];
+
+export interface GalleryTile {
+  id: string;
+  image: string;
+  alt: string;
+  caption: string;
+  rowSpanClass: string;
+  objectPosition?: string;
+}
+
+export const GALLERY_TILES: GalleryTile[] = [
+  {
+    id: "gal-1",
+    image: MEDIA.zoneBooth,
+    alt: "Shared oak work table with laptops and natural daylight",
+    caption: "Shared tables · Bishop Arts",
+    rowSpanClass: "md:col-span-6",
+    objectPosition: "object-center",
+  },
+  {
+    id: "gal-2",
+    image: MEDIA.zoneQuiet,
+    alt: "Overhead view of laptop, coffee cup, and glasses on walnut desk",
+    caption: "Quiet focus desks",
+    rowSpanClass: "md:col-span-3",
+    objectPosition: "object-center",
+  },
+  {
+    id: "gal-3",
+    image: MEDIA.baristaCheckin,
+    alt: "Two baristas welcoming guests at the check-in counter",
+    caption: "Check-in & espresso bar",
+    rowSpanClass: "md:col-span-3",
+    objectPosition: "object-top",
+  },
+  {
+    id: "gal-4",
+    image: MEDIA.coffeeLatte,
+    alt: "Cortado with latte art and warm croissant on wooden round table",
+    caption: "Morning pour & pastry",
+    rowSpanClass: "md:col-span-3",
+    objectPosition: "object-center",
+  },
+  {
+    id: "gal-5",
+    image: MEDIA.meetingRoom,
+    alt: "Sunlit private meeting suite with live-edge wood table",
+    caption: "Private meeting rooms",
+    rowSpanClass: "md:col-span-3",
+    objectPosition: "object-center",
+  },
+  {
+    id: "gal-6",
+    image: MEDIA.heroCafe,
+    alt: "Full cafe view with barista counter, greenery, and work seating",
+    caption: "Main lounge · Deep Ellum",
+    rowSpanClass: "md:col-span-6",
+    objectPosition: "object-[50%_58%]",
+  },
+];
+
+export interface EditorialReviewCard {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  image: string;
+  alt: string;
+  objectPosition?: string;
+}
+
+export const EDITORIAL_REVIEWS: EditorialReviewCard[] = [
+  {
+    id: "ed-rev-1",
+    quote:
+      "I had a proposal due at noon. I found a quiet corner, ordered a cortado and finished the draft before lunch.",
+    author: "Maya R.",
+    role: "Marketing consultant",
+    image: MEDIA.reviewer1,
+    alt: "Portrait of Maya R., marketing consultant",
+    objectPosition: "object-top",
+  },
+  {
+    id: "ed-rev-2",
+    quote:
+      "I teach online between appointments. Having a one-person booth I can reserve makes those gaps in my day useful.",
+    author: "Eli M.",
+    role: "Online tutor",
+    image: MEDIA.reviewer2,
+    alt: "Portrait of Eli M., online tutor",
+    objectPosition: "object-top",
+  },
+  {
+    id: "ed-rev-3",
+    quote:
+      "I usually only need two quiet hours. Paying for a seat by the hour lets me come in without committing to a whole day.",
+    author: "Andy P.",
+    role: "Communications lead",
+    image: MEDIA.baristaCheckin,
+    alt: "Guests welcomed at the Hearth & Desk coffee bar",
+    objectPosition: "object-[30%_25%]",
+  },
+  {
+    id: "ed-rev-4",
+    quote:
+      "We moved our Tuesday design reviews into the six-person room. Everyone gets 20% off drinks and the TV cast just works.",
+    author: "Priya S.",
+    role: "Product manager",
+    image: MEDIA.zoneBooth,
+    alt: "Small team working together at a wooden table",
+    objectPosition: "object-center",
+  },
+];
+
+export const VISIT_FAQS: FaqItem[] = [
+  {
+    id: "book-ahead",
+    question: "Do I need to book ahead?",
+    answer:
+      "Shared tables welcome walk-ins all day across all three Dallas cafés. If you need a private booth or a meeting room, booking ahead online guarantees your exact time slot.",
+  },
+  {
+    id: "all-three-locations",
+    question: "Can I work from all three locations?",
+    answer:
+      "Yes. Day Passes and our $99 monthly Membership work seamlessly across Deep Ellum, Bishop Arts, and Uptown — check in at the coffee bar at whichever neighborhood fits your day.",
+  },
+  {
+    id: "unused-hours",
+    question: "What happens to unused Membership hours?",
+    answer:
+      "Unused shared table hours reset each billing month, keeping membership simple and affordable at $99/month. Need extra booth or desk time? Members receive discounted drop-in rates.",
+  },
+  {
+    id: "calls-shared-table",
+    question: "Can I take calls at a shared table?",
+    answer:
+      "Brief check-ins with headphones are welcome. For client presentations, interviews, or calls longer than 15 minutes, step into a solo acoustic booth ($18/hr) or reserve a small meeting room.",
+  },
+  {
+    id: "outside-food-drinks",
+    question: "Can I bring outside food or drinks?",
+    answer:
+      "Reusable water bottles are always welcome and filtered refills are free. Because our coffee bar and kitchen support the calm seating model, we ask that outside coffee and hot meals stay outside.",
+  },
+  {
+    id: "change-visit",
+    question: "What if I need to change my visit?",
+    answer:
+      "You can reschedule or cancel any Day Pass, booth, or meeting room hold up to 2 hours before your start time at no charge right from your confirmation link.",
+  },
+  {
+    id: "parking-nearby",
+    question: "Is there parking nearby?",
+    answer:
+      "Deep Ellum offers validated 2-hour garage parking on Commerce St, Bishop Arts has free neighborhood street parking along W 7th St, and Uptown includes underground deck access plus an M-Line trolley stop right outside.",
+  },
+];
+
+export const MEMBERSHIP_HIGHLIGHTS = [
+  { metric: "40 hours", detail: "At shared tables across all three locations" },
+  { metric: "4 hours", detail: "In a private booth at any location" },
+  { metric: "10% off", detail: "Drinks from the coffee bar" },
+] as const;

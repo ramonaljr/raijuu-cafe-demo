@@ -9,8 +9,8 @@ import { useSafeReducedMotion } from "@/components/premium/premium-shell";
 import { BRAND } from "@/lib/hearth-data";
 
 const NAV_LINKS = [
-  { id: "passes", href: "#passes", label: "Coworking" },
-  { id: "how-it-works", href: "#how-it-works", label: "How It Works" },
+  { id: "hero", href: "#hero", label: "Home" },
+  { id: "passes", href: "#passes", label: "Coworking Space" },
   { id: "menu", href: "#menu", label: "Coffee Bar" },
   { id: "rooms", href: "#rooms", label: "Meeting Rooms" },
   { id: "faq", href: "#faq", label: "FAQ" },
@@ -18,7 +18,7 @@ const NAV_LINKS = [
 
 export function PremiumNav() {
   const reducedMotion = useSafeReducedMotion();
-  const [activeId, setActiveId] = useState<string>("passes");
+  const [activeId, setActiveId] = useState<string>("hero");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -76,11 +76,11 @@ export function PremiumNav() {
 
   return (
     <header className="sticky top-0 z-40 w-full">
-      {/* Slim Workspace Coffee One utility bar */}
+      {/* Warm-grey utility strip matching Workspace Coffee One */}
       <div className="border-b border-line bg-stone text-charcoal">
-        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-4 px-5 text-[11px] sm:px-8 lg:px-10">
-          <p className="truncate font-mono font-medium uppercase tracking-[0.14em] text-muted-ink">
-            Coffee &amp; Coworking · {BRAND.city}
+        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-4 px-5 text-[11px] sm:px-8 lg:px-12">
+          <p className="truncate font-medium tracking-[0.02em] text-muted-ink">
+            Coffee &amp; Coworking · Dallas, TX
           </p>
           <div className="flex shrink-0 items-center gap-3 font-medium">
             <a
@@ -104,13 +104,13 @@ export function PremiumNav() {
         </div>
       </div>
 
-      {/* Main sticky editorial navigation */}
+      {/* Crisp white main sticky navigation */}
       <div
         className={`relative border-b border-line bg-canvas/95 backdrop-blur-md transition-shadow duration-200 ${
-          scrolled ? "shadow-[0_10px_30px_-20px_rgba(36,35,33,0.22)]" : ""
+          scrolled ? "shadow-[0_10px_28px_-22px_rgba(48,48,48,0.28)]" : ""
         }`}
       >
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <Link
             href="/"
             className="shrink-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-terracotta"
@@ -130,10 +130,10 @@ export function PremiumNav() {
                   key={item.id}
                   href={item.href}
                   aria-current={isActive ? "location" : undefined}
-                  className={`relative py-2 text-[13px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors ${
+                  className={`relative py-2 text-[13px] font-medium tracking-[-0.01em] whitespace-nowrap transition-colors ${
                     isActive
-                      ? "text-terracotta"
-                      : "text-charcoal/80 hover:text-charcoal"
+                      ? "font-semibold text-charcoal"
+                      : "text-muted-ink hover:text-charcoal"
                   }`}
                 >
                   {item.label}
@@ -156,7 +156,7 @@ export function PremiumNav() {
           <div className="flex shrink-0 items-center gap-2.5">
             <Link
               href="/funnel"
-              className="hidden items-center gap-1.5 rounded-[2px] bg-charcoal px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-white transition-colors hover:bg-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-[2px] bg-charcoal px-4 py-2.5 text-[12px] font-semibold tracking-[0.02em] whitespace-nowrap text-white transition-colors hover:bg-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta sm:inline-flex"
             >
               Reserve a Seat
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -223,7 +223,7 @@ export function PremiumNav() {
                 <Link
                   href="/funnel"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] bg-terracotta px-4 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-terracotta-hover"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] bg-charcoal px-4 py-3 text-xs font-semibold tracking-[0.04em] text-white transition-colors hover:bg-terracotta"
                 >
                   Reserve a Seat
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
