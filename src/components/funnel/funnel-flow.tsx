@@ -21,7 +21,7 @@ import {
   FUNNEL_LOCATION_OPTIONS,
   FUNNEL_SIZE_OPTIONS,
   FUNNEL_SPACE_OPTIONS,
-  LOCATIONS,
+  BOOKING_LOCATIONS,
   scoreCafeLead,
   type CafeFunnelSubmission,
   type CafeLeadScoreResult,
@@ -231,8 +231,8 @@ export function FunnelFlow({
 
     const scored = scoreCafeLead(finalSubmission);
     const locationObj =
-      LOCATIONS.find((l) => l.id === finalSubmission.locationId) ??
-      LOCATIONS[0];
+      BOOKING_LOCATIONS.find((l) => l.id === finalSubmission.locationId) ??
+      BOOKING_LOCATIONS[0];
     const sizeObj = FUNNEL_SIZE_OPTIONS.find(
       (s) => s.id === finalSubmission.sizeId,
     );
@@ -283,8 +283,8 @@ export function FunnelFlow({
       submittedState.scored,
     );
     const locObj =
-      LOCATIONS.find((l) => l.id === submittedState.submission.locationId) ??
-      LOCATIONS[0];
+      BOOKING_LOCATIONS.find((l) => l.id === submittedState.submission.locationId) ??
+      BOOKING_LOCATIONS[0];
 
     return (
       <div className="space-y-6">
@@ -634,7 +634,7 @@ export function FunnelFlow({
                     <p className="mt-6 text-[12px] font-semibold text-muted-ink">
                       Location
                     </p>
-                    <div className="mt-2.5 grid gap-3 sm:grid-cols-3">
+                    <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                       {FUNNEL_LOCATION_OPTIONS.map((option) => {
                         const selected = locationId === option.id;
                         return (

@@ -337,6 +337,26 @@ export const LOCATIONS: LocationItem[] = [
   },
 ];
 
+/** Every café the booking form can reserve. The Basic page lists LOCATIONS only. */
+export const BOOKING_LOCATIONS: LocationItem[] = [
+  ...LOCATIONS,
+  {
+    id: "deep-ellum",
+    name: "Deep Ellum — Dallas",
+    city: "Dallas",
+    neighborhood: "Deep Ellum",
+    address: "2600 Elm St, Dallas, TX 75226",
+    phone: "(214) 555-0142",
+    hours: "Mon–Fri 7 AM–6 PM · Sat–Sun 8 AM–4 PM",
+    openSeats: 16,
+    totalSeats: 48,
+    boothsOpen: 2,
+    roomsOpen: 1,
+    vibeNote: "Espresso bar, big plants & wide shared tables",
+    mapTag: "Main lounge",
+  },
+];
+
 /* -------------------------------------------------------------------------- */
 /* First Visit Steps & Seat Perks                                             */
 /* -------------------------------------------------------------------------- */
@@ -779,6 +799,12 @@ export const FUNNEL_LOCATION_OPTIONS: FunnelOption[] = [
     description: "2910 McKinney Ave · 12-seat boardroom suite",
     scoreWeight: 14,
   },
+  {
+    id: "deep-ellum",
+    label: "Deep Ellum — Dallas",
+    description: "2600 Elm St · Main lounge & espresso bar",
+    scoreWeight: 12,
+  },
 ];
 
 export const FUNNEL_CATERING_OPTIONS: FunnelOption[] = [
@@ -948,7 +974,7 @@ export function buildSmsPreview(
 ): string {
   const firstName = input.fullName.trim().split(/\s+/)[0] || "there";
   const loc =
-    LOCATIONS.find((l) => l.id === input.locationId)?.name ?? "Hearth & Desk";
+    BOOKING_LOCATIONS.find((l) => l.id === input.locationId)?.name ?? "Hearth & Desk";
   const datePart = input.preferredDate ? ` for ${input.preferredDate}` : "";
   return `Hi ${firstName}! This is Hearth & Desk (${loc}). We matched you with ${scored.recommendedPass}${datePart} — est. ${formatUsd(scored.estimatedValueUsd)}. Reply 1 to hold the space or ask for our espresso carafe menu. (Demo preview — no SMS sent.)`;
 }
@@ -1333,7 +1359,7 @@ export interface DallasLocationCard {
 export const DALLAS_LOCATIONS: DallasLocationCard[] = [
   {
     id: "deep-ellum",
-    funnelLocationId: "bishop-arts",
+    funnelLocationId: "deep-ellum",
     neighborhood: "Deep Ellum",
     address: "2600 Elm St, Dallas, TX 75226, USA",
     phone: "(214) 555-0142",

@@ -2,18 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Clock, MapPin, Phone } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
+import { LocationsSwitcher } from "@/components/premium/locations-switcher";
+import { PullbackGallery } from "@/components/premium/pullback-gallery";
 import { useSafeReducedMotion } from "@/components/premium/premium-shell";
-import {
-  DALLAS_LOCATIONS,
-  GALLERY_TILES,
-  MEDIA,
-} from "@/lib/hearth-data";
+import { MEDIA } from "@/lib/hearth-data";
 
 export function AppLocationsGallery() {
   const reducedMotion = useSafeReducedMotion();
-  const [selectedLocId, setSelectedLocId] = useState<string | null>(null);
   const [socialNotice, setSocialNotice] = useState<string | null>(null);
 
   return (
@@ -62,7 +59,7 @@ export function AppLocationsGallery() {
         </div>
       </section>
 
-      {/* Section 7: Find a Hearth & Desk near you (3-column Dallas location cards) */}
+      {/* Section 7: Find a Hearth & Desk near you (photo and details switch together) */}
       <section
         id="locations"
         className="scroll-mt-24 border-b border-line bg-canvas py-16 sm:py-24"
@@ -74,135 +71,15 @@ export function AppLocationsGallery() {
             </h2>
             <p className="mt-3 text-[14.5px] leading-[1.6] text-muted-ink">
               Find the address, opening hours, and phone number for each Dallas
-              café. For directions, choose a location below.
+              café. Choose one to see the room.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-3">
-            {DALLAS_LOCATIONS.map((loc, idx) => {
-              const isExpanded = selectedLocId === loc.id;
-              return (
-                <motion.article
-                  key={loc.id}
-                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={
-                    reducedMotion
-                      ? { duration: 0 }
-                      : { duration: 0.45, delay: idx * 0.06 }
-                  }
-                  className="flex flex-col"
-                >
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-stone-deep">
-                    <img
-                      src={loc.image}
-                      alt={loc.alt}
-                      className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-[1.04]"
-                    />
-                  </div>
-
-                  <div className="flex flex-1 flex-col pt-5">
-                    <h3 className="font-serif text-[20px] font-bold text-charcoal">
-                      {loc.neighborhood}
-                    </h3>
-
-                    <ul className="mt-3 space-y-2 text-[13px] text-muted-ink">
-                      <li className="flex items-start gap-2">
-                        <MapPin
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-charcoal/60"
-                          aria-hidden="true"
-                        />
-                        <span>{loc.address}</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Phone
-                          className="h-3.5 w-3.5 shrink-0 text-charcoal/60"
-                          aria-hidden="true"
-                        />
-                        <a
-                          href={loc.phoneHref}
-                          className="tabular-nums transition-colors hover:text-terracotta"
-                        >
-                          {loc.phone}
-                        </a>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Clock
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-charcoal/60"
-                          aria-hidden="true"
-                        />
-                        <span>{loc.hours}</span>
-                      </li>
-                    </ul>
-
-                    <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedLocId((prev) =>
-                            prev === loc.id ? null : loc.id
-                          )
-                        }
-                        aria-expanded={isExpanded}
-                        className={`inline-flex items-center gap-1.5 rounded-[2px] border px-4 py-2 text-[12.5px] font-semibold transition-colors ${
-                          isExpanded
-                            ? "border-charcoal bg-charcoal text-white"
-                            : "border-line-strong bg-canvas text-charcoal hover:border-charcoal"
-                        }`}
-                      >
-                        Get directions
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          initial={
-                            reducedMotion
-                              ? { opacity: 1 }
-                              : { opacity: 0, height: 0 }
-                          }
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={
-                            reducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, height: 0 }
-                          }
-                          transition={
-                            reducedMotion ? { duration: 0 } : { duration: 0.22 }
-                          }
-                          className="overflow-hidden"
-                        >
-                          <div className="mt-4 border border-line bg-stone p-4 text-[12.5px] leading-relaxed text-charcoal">
-                            <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-terracotta">
-                              Live Snapshot · {loc.openSeats} open seats ·{" "}
-                              {loc.boothsOpen} booths
-                            </p>
-                            <p className="mt-1.5 text-muted-ink">
-                              {loc.parkingNote}
-                            </p>
-                            <Link
-                              href={`/funnel?location=${encodeURIComponent(loc.funnelLocationId)}`}
-                              className="mt-3 inline-flex items-center gap-1 font-semibold text-charcoal underline underline-offset-4 transition-colors hover:text-terracotta"
-                            >
-                              Reserve a seat at {loc.neighborhood}
-                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            </Link>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </motion.article>
-              );
-            })}
-          </div>
+          <LocationsSwitcher />
         </div>
       </section>
 
-      {/* Section 8: Inside Hearth & Desk (Asymmetric 6-photo architectural masonry gallery) */}
+      {/* Section 8: Inside Hearth & Desk (scroll-zoom gallery) */}
       <section
         id="gallery"
         className="scroll-mt-24 border-b border-line bg-canvas py-16 sm:py-24"
@@ -217,34 +94,11 @@ export function AppLocationsGallery() {
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 md:gap-4">
-            {GALLERY_TILES.map((tile, idx) => (
-              <motion.figure
-                key={tile.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={
-                  reducedMotion
-                    ? { duration: 0 }
-                    : { duration: 0.5, delay: Math.min(idx * 0.05, 0.25) }
-                }
-                className={`group relative overflow-hidden bg-stone-deep ${tile.rowSpanClass} h-[260px] sm:h-[290px] lg:h-[320px]`}
-              >
-                <img
-                  src={tile.image}
-                  alt={tile.alt}
-                  className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${
-                    tile.objectPosition ?? "object-center"
-                  }`}
-                />
-                <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/75 via-charcoal/25 to-transparent px-4 py-3 text-[12px] font-medium text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  {tile.caption}
-                </figcaption>
-              </motion.figure>
-            ))}
-          </div>
+        </div>
 
+        <PullbackGallery />
+
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           {/* Centered social pill buttons matching reference */}
           <div className="mt-8 flex flex-col items-center gap-3">
             <div className="flex flex-wrap items-center justify-center gap-3">
