@@ -145,7 +145,6 @@ export function FunnelWorkspace() {
           ) : (
             <CrmDashboard
               leads={leads}
-              setLeads={setLeads}
               focusedLeadId={focusedLeadId}
               onOpenFunnel={() => setActiveTab("funnel")}
             />

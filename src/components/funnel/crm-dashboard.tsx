@@ -1,16 +1,13 @@
 "use client";
 
 import { CrmShell } from "@/components/crm/crm-shell";
-import type { CrmConfig, CrmProps, MessageRole } from "@/components/crm/types";
+import { day } from "@/components/crm/store";
+import type { CrmConfig, CrmProps } from "@/components/crm/types";
 import {
   CRM_SIMULATED_LEADS,
   CRM_STAGES,
   type CrmLead,
-  type CrmStageId,
 } from "@/lib/hearth-data";
-
-const newId = (id: string) =>
-  `${id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
 const ODDS = [0.1, 0.35, 0.65, 0.85];
 
@@ -98,6 +95,155 @@ const CONFIG: CrmConfig<CrmLead> = {
         "Yes. We can move you over from the next billing date. Would you like the details?",
     },
   ],
+  fields: [
+    {
+      id: "city",
+      label: "City",
+      type: "choice",
+      options: ["Dallas", "Austin"],
+    },
+    { id: "group", label: "People", type: "number" },
+    { id: "food", label: "Food and drink", type: "text" },
+    { id: "date", label: "Event date", type: "date" },
+    { id: "diet", label: "Dietary needs", type: "text" },
+    { id: "screen", label: "Needs a screen", type: "yesno" },
+  ],
+  objects: [
+    {
+      id: "bookings",
+      label: "Space bookings",
+      single: "Space booking",
+      fields: [
+        { id: "name", label: "Booking", type: "text" },
+        {
+          id: "status",
+          label: "Status",
+          type: "choice",
+          options: ["Held", "Deposit paid", "Confirmed", "Done"],
+        },
+        {
+          id: "space",
+          label: "Space",
+          type: "choice",
+          options: [
+            "Boardroom",
+            "Foundry Suite",
+            "Workshop Wing",
+            "Podcast booth",
+          ],
+        },
+        { id: "date", label: "Date", type: "date" },
+        { id: "people", label: "People", type: "number" },
+        { id: "total", label: "Total", type: "money" },
+      ],
+    },
+    {
+      id: "passes",
+      label: "Desk passes",
+      single: "Desk pass",
+      fields: [
+        { id: "name", label: "Pass", type: "text" },
+        {
+          id: "status",
+          label: "Status",
+          type: "choice",
+          options: ["Trial", "Active", "Paused", "Ended"],
+        },
+        { id: "price", label: "Monthly price", type: "money" },
+        { id: "days", label: "Days left", type: "number" },
+        { id: "renews", label: "Renews on", type: "date" },
+      ],
+    },
+  ],
+  records: () => [
+    {
+      object: "bookings",
+      person: "Rachel Alvarez",
+      values: {
+        name: "Design team offsite",
+        status: "Deposit paid",
+        space: "Boardroom",
+        date: day(8),
+        people: 12,
+        total: 1180,
+      },
+    },
+    {
+      object: "bookings",
+      person: "Jordan Pike",
+      values: {
+        name: "Investor pitch",
+        status: "Confirmed",
+        space: "Foundry Suite",
+        date: day(3),
+        people: 6,
+        total: 1120,
+      },
+    },
+    {
+      object: "bookings",
+      person: "Camille Laurent",
+      values: {
+        name: "Saturday flower workshop",
+        status: "Held",
+        space: "Workshop Wing",
+        date: day(17),
+        people: 18,
+        total: 1850,
+      },
+    },
+    {
+      object: "passes",
+      person: "Devon Brooks",
+      values: {
+        name: "Booth and desk plan",
+        status: "Active",
+        price: 680,
+        days: 14,
+        renews: day(14),
+      },
+    },
+    {
+      object: "passes",
+      person: "Mina Takahashi",
+      values: {
+        name: "Dedicated desk",
+        status: "Active",
+        price: 265,
+        days: 22,
+        renews: day(22),
+      },
+    },
+    {
+      object: "passes",
+      person: "Tariq Al-Mansoor",
+      values: {
+        name: "Team day passes",
+        status: "Trial",
+        price: 320,
+        days: 2,
+        renews: day(2),
+      },
+    },
+  ],
+  rules: [
+    {
+      when: { type: "created" },
+      if: { field: "group", op: "more", value: "8" },
+      then: { type: "task", title: "Send {name} a food quote", days: 0 },
+    },
+    {
+      when: { type: "stage", stage: "room-booked" },
+      then: { type: "task", title: "Set up the room for {name}", days: 1 },
+    },
+    {
+      when: { type: "stage", stage: "monthly-member" },
+      then: {
+        type: "message",
+        text: "Welcome, {name}. Your member pass is on. The first coffee is on us.",
+      },
+    },
+  ],
   toDeal: (lead) => ({
     id: lead.id,
     name: lead.name,
@@ -111,20 +257,12 @@ const CONFIG: CrmConfig<CrmLead> = {
     age: lead.createdAtLabel,
     slot: lead.slot,
     live: lead.live,
-    fields: [
-      { label: "Location", value: lead.location.replace(" — ", ", ") },
-      { label: "Group", value: lead.guests },
-      { label: "Food and drink", value: lead.cateringNote },
-    ],
+    values: {
+      city: lead.location.split(" — ")[1],
+      group: Number.parseInt(lead.guests, 10) || undefined,
+      food: lead.cateringNote,
+    },
     messages: messagesFor(lead).map((m) => ({ ...m })),
-  }),
-  move: (lead, stage) => ({ ...lead, stage: stage as CrmStageId }),
-  addMessage: (lead, role: MessageRole, text) => ({
-    ...lead,
-    messages: [
-      ...messagesFor(lead),
-      { id: newId(lead.id), role, text, time: "Just now" },
-    ],
   }),
   sample: (n, id) => ({
     ...CRM_SIMULATED_LEADS[n % CRM_SIMULATED_LEADS.length],
