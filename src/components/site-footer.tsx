@@ -44,7 +44,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
                 }`}
               >
                 {isLight
-                  ? "Neighborhood coffee bars paired with quiet oak desks, acoustic call booths, and private meeting suites in Dallas & Austin."
+                  ? "Neighborhood coffee bars paired with quiet oak desks, acoustic call booths, and private meeting suites in Dallas."
                   : "Neighborhood coffee bars paired with quiet oak desks, acoustic call booths, and private meeting suites across Deep Ellum, Bishop Arts & Uptown, Dallas."}
               </p>
               <p
@@ -235,7 +235,7 @@ export function SiteFooter({ tone = "dark" }: SiteFooterProps) {
                 }`}
               >
                 Seasonal single-origin drops, quiet-hour events, and new private
-                booth openings across Dallas &amp; Austin.
+                booth openings across Dallas.
               </p>
 
               {subscribed ? (
