@@ -27,6 +27,12 @@ import {
   type CafeLeadScoreResult,
   type CrmLead,
 } from "@/lib/hearth-data";
+import {
+  StepHeading,
+  StepPrompt,
+  focusFirstInvalid,
+  useStepGuide,
+} from "@/components/funnel/step-guide";
 import { NextSteps } from "@/components/crm/next-steps";
 import { CRM_LOOK } from "@/components/funnel/crm-dashboard";
 
@@ -67,8 +73,7 @@ function mapLocationParam(raw: string | null): string {
   const normalized = raw.toLowerCase();
   const exact = FUNNEL_LOCATION_OPTIONS.find((o) => o.id === normalized);
   if (exact) return exact.id;
-  if (normalized.includes("austin") || normalized.includes("6th"))
-    return "east-6th";
+  if (normalized.includes("ellum")) return "deep-ellum";
   if (normalized.includes("uptown")) return "uptown-dallas";
   return "bishop-arts";
 }
@@ -91,6 +96,13 @@ const STEP_META = [
   { index: 4, title: "Guest Contact", short: "Contact" },
 ] as const;
 
+/** What each step needs before the guest can move on */
+const STEP_QUESTIONS: Record<number, Record<string, string>> = {
+  1: { space: "a workspace" },
+  2: { size: "a group size", duration: "how long you need" },
+  3: { location: "a location", catering: "a catering option" },
+};
+
 export function FunnelFlow({
   onLeadSubmitted,
   onSlotHeld,
@@ -109,6 +121,8 @@ export function FunnelFlow({
   const initialSpace = mapSpaceParam(searchParams.get("space"));
   const initialLocation = mapLocationParam(searchParams.get("location"));
 
+  const guide = useStepGuide();
+  const { pick } = guide;
   const [step, setStep] = useState(1);
   const [spaceId, setSpaceId] = useState(initialSpace);
   const [sizeId, setSizeId] = useState(
@@ -122,7 +136,7 @@ export function FunnelFlow({
   );
   const [locationId, setLocationId] = useState(initialLocation);
   const [cateringId, setCateringId] = useState("pastry-spread");
-  const [preferredDate, setPreferredDate] = useState("Tomorrow");
+  const [preferredDate, setPreferredDate] = useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -144,6 +158,7 @@ export function FunnelFlow({
     if (paramSpace) {
       const mapped = mapSpaceParam(paramSpace);
       setSpaceId(mapped);
+      pick("space");
       if (mapped === "day-pass-individual" || mapped === "monthly-membership") {
         setSizeId("solo");
       }
@@ -153,8 +168,9 @@ export function FunnelFlow({
     }
     if (paramLoc) {
       setLocationId(mapLocationParam(paramLoc));
+      pick("location");
     }
-  }, [searchParams]);
+  }, [searchParams, pick]);
 
   const draftSubmission: CafeFunnelSubmission = useMemo(
     () => ({
@@ -188,6 +204,22 @@ export function FunnelFlow({
     [draftSubmission],
   );
 
+  // Catering is only added to the running total once the guest picks it
+  const cateringUsd =
+    FUNNEL_CATERING_OPTIONS.find((c) => c.id === cateringId)
+      ?.estimatedValueUsd ?? 0;
+
+  const chosen = [
+    guide.picked("size") &&
+      FUNNEL_SIZE_OPTIONS.find((o) => o.id === sizeId)?.label,
+    guide.picked("duration") &&
+      DURATION_OPTIONS.find((o) => o.id === durationId)?.label,
+    guide.picked("location") &&
+      FUNNEL_LOCATION_OPTIONS.find((o) => o.id === locationId)?.label,
+    guide.picked("catering") &&
+      FUNNEL_CATERING_OPTIONS.find((o) => o.id === cateringId)?.label,
+  ].filter((label): label is string => Boolean(label));
+
   function handlePrefillSample() {
     setFullName("Maya Callahan");
     setEmail("maya.callahan@brightleaf.example");
@@ -204,14 +236,17 @@ export function FunnelFlow({
     event.preventDefault();
     if (!fullName.trim()) {
       setError("Please enter your name or click “Prefill sample member”.");
+      focusFirstInvalid(event.currentTarget);
       return;
     }
     if (!email.trim().includes("@")) {
       setError("Please enter a valid email address.");
+      focusFirstInvalid(event.currentTarget);
       return;
     }
     if (phone.trim().length < 7) {
       setError("Please enter a phone number for the demo SMS preview.");
+      focusFirstInvalid(event.currentTarget);
       return;
     }
     setError("");
@@ -303,19 +338,15 @@ export function FunnelFlow({
                 Sent to the CRM
               </div>
 
-              <h2 className="mt-4 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
+              <StepHeading ready={guide.ready} className="mt-4 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
                 {submittedState.scored.recommendedPass}{" "}
                 <span className="text-terracotta">matched</span> for{" "}
                 {submittedState.submission.fullName.split(" ")[0]}.
-              </h2>
+              </StepHeading>
 
               <p className="mt-2.5 text-sm leading-relaxed text-muted-ink">
-                Routing Queue:{" "}
-                <span className="font-semibold text-charcoal">
-                  {submittedState.scored.routingQueue}
-                </span>
-                . Your tentative hold and Wi-Fi pass preview have been pushed to
-                the interactive CRM tab.
+                We have your request for {locObj.name}. You can also see it in the
+                CRM tab.
               </p>
 
               {/* Metrics row */}
@@ -327,18 +358,17 @@ export function FunnelFlow({
                   </p>
                 </div>
                 <div className="rounded-[14px] border border-line bg-stone p-3.5">
-                  <p className="text-[12px] text-muted-ink">Lead Score</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums text-charcoal sm:text-2xl">
-                    {submittedState.scored.score}
-                    <span className="text-xs font-medium text-muted-ink">
-                      /99
-                    </span>
+                  <p className="text-[12px] text-muted-ink">Group</p>
+                  <p className="mt-1 text-base font-bold text-charcoal sm:text-lg">
+                    {FUNNEL_SIZE_OPTIONS.find(
+                      (s) => s.id === submittedState.submission.sizeId,
+                    )?.label ?? "1 guest"}
                   </p>
                 </div>
                 <div className="rounded-[14px] border border-line bg-stone p-3.5">
-                  <p className="text-[12px] text-muted-ink">Priority</p>
-                  <p className="mt-1 text-xl font-bold text-charcoal sm:text-2xl">
-                    {submittedState.scored.tier}
+                  <p className="text-[12px] text-muted-ink">Day</p>
+                  <p className="mt-1 text-base font-bold text-charcoal sm:text-lg">
+                    {submittedState.submission.preferredDate}
                   </p>
                 </div>
               </div>
@@ -368,7 +398,7 @@ export function FunnelFlow({
               </div>
               <p className="mt-1 text-xs leading-relaxed text-muted-ink">
                 {locObj.name} · {submittedState.submission.preferredDate}. Tap
-                any slot to update the hold inside CRM.
+                the time you plan to arrive.
               </p>
 
               <div className="mt-4 grid grid-cols-3 gap-2">
@@ -377,7 +407,7 @@ export function FunnelFlow({
                   return (
                     <button
                       key={slot}
-                      type="button"
+                      type="button" aria-pressed={isSelected}
                       onClick={() => handleSelectSlot(slot)}
                       className={`rounded-[10px] border px-2.5 py-2.5 text-xs font-semibold transition-colors ${
                         isSelected
@@ -397,7 +427,7 @@ export function FunnelFlow({
                     className="h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   />
-                  {submittedState.checkInSlot} check-in held in CRM
+                  {submittedState.checkInSlot} check-in held
                 </p>
               )}
 
@@ -415,6 +445,7 @@ export function FunnelFlow({
                   onClick={() => {
                     setSubmittedState(null);
                     setStep(1);
+                    guide.reset();
                   }}
                   className="inline-flex w-full items-center justify-center rounded-[10px] border border-line bg-white px-4 py-2.5 text-xs font-semibold text-charcoal transition-colors hover:border-charcoal"
                 >
@@ -449,8 +480,10 @@ export function FunnelFlow({
                   return (
                     <button
                       key={meta.index}
-                      type="button"
-                      onClick={() => setStep(meta.index)}
+                      type="button" aria-current={isActive ? "step" : undefined}
+                      onClick={() => {
+                        if (meta.index <= step) setStep(meta.index);
+                      }}
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                         isActive
                           ? "bg-terracotta text-white"
@@ -485,19 +518,19 @@ export function FunnelFlow({
                     <p className="text-[12px] font-semibold text-terracotta">
                       Step 01 · Choose Your Mode
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
+                    <StepHeading ready={guide.ready} className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
                       What kind of{" "}
                       <span className="text-terracotta">workspace</span> do you
                       need?
-                    </h2>
-                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    </StepHeading>
+                    <div role="group" aria-label="Workspace" className="mt-6 grid gap-3 sm:grid-cols-2">
                       {FUNNEL_SPACE_OPTIONS.map((option) => {
-                        const selected = spaceId === option.id;
+                        const selected = guide.picked("space") && spaceId === option.id;
                         return (
                           <button
                             key={option.id}
-                            type="button"
-                            onClick={() => setSpaceId(option.id)}
+                            type="button" aria-pressed={selected}
+                            onClick={() => { setSpaceId(option.id); guide.pick("space"); }}
                             className={`flex flex-col items-start rounded-[16px] border p-4 text-left transition-all ${
                               selected
                                 ? "border-terracotta bg-terracotta-soft ring-1 ring-terracotta"
@@ -535,19 +568,19 @@ export function FunnelFlow({
                     <p className="text-[12px] font-semibold text-terracotta">
                       Step 02 · Capacity &amp; Window
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
+                    <StepHeading ready={guide.ready} className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
                       How many <span className="text-terracotta">guests</span>{" "}
                       &amp; for how long?
-                    </h2>
+                    </StepHeading>
 
-                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    <div role="group" aria-label="Group size" className="mt-6 grid gap-3 sm:grid-cols-2">
                       {FUNNEL_SIZE_OPTIONS.map((option) => {
-                        const selected = sizeId === option.id;
+                        const selected = guide.picked("size") && sizeId === option.id;
                         return (
                           <button
                             key={option.id}
-                            type="button"
-                            onClick={() => setSizeId(option.id)}
+                            type="button" aria-pressed={selected}
+                            onClick={() => { setSizeId(option.id); guide.pick("size"); }}
                             className={`flex flex-col items-start rounded-[16px] border p-4 text-left transition-all ${
                               selected
                                 ? "border-terracotta bg-terracotta-soft ring-1 ring-terracotta"
@@ -580,14 +613,14 @@ export function FunnelFlow({
                         <p className="mb-2 text-[12px] font-semibold text-muted-ink">
                           Duration
                         </p>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div role="group" aria-label="Duration" className="grid grid-cols-2 gap-2">
                           {DURATION_OPTIONS.map((d) => {
-                            const selected = durationId === d.id;
+                            const selected = guide.picked("duration") && durationId === d.id;
                             return (
                               <button
                                 key={d.id}
-                                type="button"
-                                onClick={() => setDurationId(d.id)}
+                                type="button" aria-pressed={selected}
+                                onClick={() => { setDurationId(d.id); guide.pick("duration"); }}
                                 className={`rounded-[10px] border px-3 py-2 text-xs font-semibold transition-colors ${
                                   selected
                                     ? "border-charcoal bg-charcoal text-white"
@@ -625,23 +658,23 @@ export function FunnelFlow({
                     <p className="text-[12px] font-semibold text-terracotta">
                       Step 03 · Hub &amp; Espresso Bar
                     </p>
-                    <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
+                    <StepHeading ready={guide.ready} className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
                       Pick a{" "}
                       <span className="text-terracotta">neighborhood</span>{" "}
                       &amp; coffee catering.
-                    </h2>
+                    </StepHeading>
 
                     <p className="mt-6 text-[12px] font-semibold text-muted-ink">
                       Location
                     </p>
-                    <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
+                    <div role="group" aria-label="Location" className="mt-2.5 grid gap-3 sm:grid-cols-2">
                       {FUNNEL_LOCATION_OPTIONS.map((option) => {
-                        const selected = locationId === option.id;
+                        const selected = guide.picked("location") && locationId === option.id;
                         return (
                           <button
                             key={option.id}
-                            type="button"
-                            onClick={() => setLocationId(option.id)}
+                            type="button" aria-pressed={selected}
+                            onClick={() => { setLocationId(option.id); guide.pick("location"); }}
                             className={`flex flex-col items-start rounded-[14px] border p-3.5 text-left transition-all ${
                               selected
                                 ? "border-terracotta bg-terracotta-soft ring-1 ring-terracotta"
@@ -666,14 +699,14 @@ export function FunnelFlow({
                     <p className="mt-6 text-[12px] font-semibold text-muted-ink">
                       Coffee &amp; Bakery Catering
                     </p>
-                    <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                    <div role="group" aria-label="Catering" className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
                       {FUNNEL_CATERING_OPTIONS.map((option) => {
-                        const selected = cateringId === option.id;
+                        const selected = guide.picked("catering") && cateringId === option.id;
                         return (
                           <button
                             key={option.id}
-                            type="button"
-                            onClick={() => setCateringId(option.id)}
+                            type="button" aria-pressed={selected}
+                            onClick={() => { setCateringId(option.id); guide.pick("catering"); }}
                             className={`flex flex-col items-start rounded-[14px] border p-3.5 text-left transition-all ${
                               selected
                                 ? "border-terracotta bg-terracotta-soft ring-1 ring-terracotta"
@@ -711,13 +744,13 @@ export function FunnelFlow({
                         <p className="text-[12px] font-semibold text-terracotta">
                           Your details
                         </p>
-                        <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
+                        <StepHeading ready={guide.ready} className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] text-charcoal sm:text-3xl">
                           Where should we send your{" "}
                           <span className="text-terracotta">
                             pass &amp; Wi-Fi
                           </span>{" "}
                           code?
-                        </h2>
+                        </StepHeading>
                       </div>
 
                       <button
@@ -740,6 +773,8 @@ export function FunnelFlow({
                         </label>
                         <input
                           id="funnel-name"
+ aria-invalid={Boolean(error) && !fullName.trim()}
+ aria-describedby={Boolean(error) && !fullName.trim() ? "funnel-error" : undefined}
                           type="text"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
@@ -772,6 +807,8 @@ export function FunnelFlow({
                         </label>
                         <input
                           id="funnel-email"
+ aria-invalid={Boolean(error) && !email.trim().includes("@")}
+ aria-describedby={Boolean(error) && !email.trim().includes("@") ? "funnel-error" : undefined}
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
@@ -788,6 +825,8 @@ export function FunnelFlow({
                         </label>
                         <input
                           id="funnel-phone"
+ aria-invalid={Boolean(error) && phone.trim().length < 7}
+ aria-describedby={Boolean(error) && phone.trim().length < 7 ? "funnel-error" : undefined}
                           type="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
@@ -815,7 +854,7 @@ export function FunnelFlow({
                     </div>
 
                     {error && (
-                      <p className="mt-3 rounded-[10px] border border-terracotta/30 bg-terracotta-soft px-3.5 py-2 text-xs font-medium text-terracotta">
+                      <p id="funnel-error" role="alert" className="mt-3 rounded-[10px] border border-terracotta/30 bg-terracotta-soft px-3.5 py-2 text-xs font-medium text-terracotta">
                         {error}
                       </p>
                     )}
@@ -823,6 +862,8 @@ export function FunnelFlow({
                 )}
               </motion.div>
             </AnimatePresence>
+
+            <StepPrompt className="mt-5 text-terracotta">{guide.prompt}</StepPrompt>
 
             {/* Navigation Footer */}
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
@@ -844,7 +885,10 @@ export function FunnelFlow({
               {step < 4 ? (
                 <button
                   type="button"
-                  onClick={() => setStep((prev) => Math.min(4, prev + 1))}
+                  onClick={() => {
+                    if (guide.check(STEP_QUESTIONS[step]))
+                      setStep((prev) => Math.min(4, prev + 1));
+                  }}
                   className="inline-flex items-center gap-2 rounded-[10px] bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-terracotta-hover"
                 >
                   Continue
@@ -869,15 +913,14 @@ export function FunnelFlow({
         <div className="cafe-grid-dark sticky top-24 rounded-[24px] border border-white/12 bg-charcoal p-6 text-white shadow-[0_24px_60px_-28px_rgba(36,35,33,0.6)]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] font-semibold text-terracotta-light">
-              Live Quote Preview
-            </span>
-            <span className="rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-0.5 text-[12px] font-semibold text-white">
-              Score {liveScore.score}
+              Your quote so far
             </span>
           </div>
 
           <h3 className="mt-4 font-serif text-2xl font-normal leading-snug text-white">
-            {liveScore.recommendedPass}
+            {guide.picked("space")
+              ? liveScore.recommendedPass
+              : "Choose a workspace to start"}
           </h3>
 
           <div className="mt-5 flex items-baseline justify-between border-y border-white/12 py-4">
@@ -885,12 +928,14 @@ export function FunnelFlow({
               Estimated Total
             </span>
             <span className="text-3xl font-bold tabular-nums text-white">
-              {formatUsd(liveScore.estimatedValueUsd)}
+              {guide.picked("space", "size")
+                ? formatUsd(liveScore.estimatedValueUsd - (guide.picked("catering") ? 0 : cateringUsd))
+                : "Not yet"}
             </span>
           </div>
 
           <ul className="mt-5 space-y-2.5 text-xs text-stone/85">
-            {liveScore.reasons.map((r) => (
+            {chosen.map((r) => (
               <li key={r} className="flex items-start gap-2">
                 <CheckCircle2
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta-light"
@@ -900,13 +945,6 @@ export function FunnelFlow({
               </li>
             ))}
           </ul>
-
-          <div className="mt-5 rounded-[12px] border border-white/12 bg-charcoal-elevated p-3.5">
-            <p className="text-[12px] text-muted-inverse">Routing queue</p>
-            <p className="mt-1 text-xs font-semibold text-white">
-              {liveScore.routingQueue}
-            </p>
-          </div>
         </div>
       </aside>
     </div>
