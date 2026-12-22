@@ -226,28 +226,92 @@ const CONFIG: CrmConfig<CrmLead> = {
       },
     },
   ],
+  companies: {
+    fields: [
+      { id: "team", label: "Team size", type: "number" },
+      {
+        id: "billing",
+        label: "Billing",
+        type: "choice",
+        options: ["Card", "Monthly invoice"],
+      },
+    ],
+    records: () => [
+      {
+        name: "Northstar Design Co.",
+        values: {
+          status: "Active",
+          industry: "Design",
+          team: 12,
+          billing: "Monthly invoice",
+        },
+      },
+      {
+        name: "Signal Audio Podcast",
+        values: {
+          status: "Active",
+          industry: "Media",
+          team: 4,
+          billing: "Card",
+        },
+      },
+      {
+        name: "Maison Flora Studio",
+        values: {
+          status: "Prospect",
+          industry: "Florist",
+          team: 6,
+          billing: "Card",
+        },
+      },
+      {
+        name: "Red River Ventures",
+        values: {
+          status: "Prospect",
+          industry: "Investment",
+          team: 18,
+          billing: "Monthly invoice",
+        },
+      },
+    ],
+  },
   rules: [
     {
       when: { type: "created" },
       if: { field: "group", op: "more", value: "8" },
-      then: { type: "task", title: "Send {name} a food quote", days: 0 },
+      steps: [{ type: "task", title: "Send {name} a food quote", days: 0 }],
     },
     {
       when: { type: "stage", stage: "room-booked" },
-      then: { type: "task", title: "Set up the room for {name}", days: 1 },
+      steps: [{ type: "task", title: "Set up the room for {name}", days: 1 }],
     },
     {
       when: { type: "stage", stage: "monthly-member" },
-      then: {
-        type: "message",
-        text: "Welcome, {name}. Your member pass is on. The first coffee is on us.",
-      },
+      steps: [
+        {
+          type: "message",
+          text: "Welcome, {name}. Your member pass is on. The first coffee is on us.",
+        },
+        { type: "wait", amount: 2, unit: "days" },
+        {
+          type: "check",
+          filter: { field: "stage", op: "is", value: "monthly-member" },
+        },
+        {
+          type: "task",
+          title: "Check how the first week went for {name}",
+          days: 0,
+        },
+      ],
     },
   ],
   toDeal: (lead) => ({
     id: lead.id,
     name: lead.name,
-    company: lead.company,
+    // Freelancers write their job here, which is not a company
+    company: /^independent/i.test(lead.company ?? "")
+      ? undefined
+      : lead.company,
     title: lead.spaceLabel,
     value: lead.valueUsd,
     score: lead.score,
