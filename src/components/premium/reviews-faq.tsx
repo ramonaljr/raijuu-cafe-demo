@@ -2,20 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Plus } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowUpRight, Check } from "lucide-react";
+import { AskTheBar } from "@/components/premium/ask-the-bar";
 import { useSafeReducedMotion } from "@/components/premium/premium-shell";
 import {
   EDITORIAL_REVIEWS,
   MEDIA,
   MEMBERSHIP_HIGHLIGHTS,
-  VISIT_FAQS,
 } from "@/lib/hearth-data";
 
 export function ReviewsFaq() {
   const reducedMotion = useSafeReducedMotion();
   const [reviewsPaused, setReviewsPaused] = useState(false);
-  const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
   return (
     <>
@@ -101,7 +100,7 @@ export function ReviewsFaq() {
         )}
       </section>
 
-      {/* Section 10: Before you visit (Split left serif heading + right hairline + accordion) */}
+      {/* Section 10: Before you visit (Split left serif heading + question chat) */}
       <section
         id="faq"
         className="scroll-mt-24 bg-canvas py-16 sm:py-24"
@@ -113,70 +112,14 @@ export function ReviewsFaq() {
                 <h2 className="font-serif text-[clamp(1.9rem,3vw,2.6rem)] font-bold leading-[1.15] tracking-[-0.02em] text-charcoal">
                   Before you visit
                 </h2>
+                <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-muted-ink">
+                  Tap a question and we&apos;ll answer it here.
+                </p>
               </div>
             </div>
 
-            <div className="border-t border-line lg:col-span-8">
-              {VISIT_FAQS.map((faq) => {
-                const isOpen = openFaqId === faq.id;
-                return (
-                  <div key={faq.id} className="border-b border-line">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenFaqId((prev) => (prev === faq.id ? null : faq.id))
-                      }
-                      aria-expanded={isOpen}
-                      aria-controls={`faq-panel-${faq.id}`}
-                      className="flex w-full items-center gap-4 py-5 text-left transition-colors hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta sm:py-6"
-                    >
-                      <motion.span
-                        animate={{ rotate: isOpen ? 45 : 0 }}
-                        transition={
-                          reducedMotion
-                            ? { duration: 0 }
-                            : { type: "spring", stiffness: 360, damping: 28 }
-                        }
-                        aria-hidden="true"
-                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-charcoal"
-                      >
-                        <Plus className="h-4 w-4" strokeWidth={1.75} />
-                      </motion.span>
-                      <span className="font-serif text-[17px] font-normal leading-snug text-charcoal sm:text-[19px]">
-                        {faq.question}
-                      </span>
-                    </button>
-
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          id={`faq-panel-${faq.id}`}
-                          role="region"
-                          initial={
-                            reducedMotion
-                              ? { opacity: 1 }
-                              : { opacity: 0, height: 0 }
-                          }
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={
-                            reducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, height: 0 }
-                          }
-                          transition={
-                            reducedMotion ? { duration: 0 } : { duration: 0.24 }
-                          }
-                          className="overflow-hidden"
-                        >
-                          <p className="max-w-2xl pb-6 pl-9 text-[14.5px] leading-[1.7] text-muted-ink">
-                            {faq.answer}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
+            <div className="lg:col-span-8">
+              <AskTheBar />
             </div>
           </div>
         </div>

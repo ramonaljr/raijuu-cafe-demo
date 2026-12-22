@@ -1528,7 +1528,7 @@ export const VISIT_FAQS: FaqItem[] = [
     id: "all-three-locations",
     question: "Can I work from all three locations?",
     answer:
-      "Yes. Day Passes and our $99 monthly Membership work seamlessly across Deep Ellum, Bishop Arts, and Uptown, check in at the coffee bar at whichever neighborhood fits your day.",
+      "Yes. Day Passes and our $99 monthly Membership work seamlessly across Deep Ellum, Bishop Arts, and Uptown. Just check in at the coffee bar at whichever one suits your day.",
   },
   {
     id: "unused-hours",
