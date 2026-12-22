@@ -4,14 +4,14 @@ export const BRAND = {
   name: "Hearth & Desk",
   wordmark: "HEARTH & DESK",
   subtitle: "COFFEE & WORKSPACE",
-  tagline: "Specialty Coffee Bar & Quiet Coworking across Dallas & Austin",
+  tagline: "Specialty Coffee Bar & Quiet Coworking across Dallas",
   description:
     "Single-origin espresso, warm oak desks, acoustic call booths, and bookable meeting suites designed for unhurried deep work, pay by the hour, the day, or the month.",
-  city: "Dallas & Austin",
+  city: "Dallas",
   phone: "(214) 555-0142",
   phoneHref: "tel:+12145550142",
   email: "hello@hearthdesk-demo.example",
-  hours: "Mon–Fri 7 AM–9 PM · Sat–Sun 8 AM–7 PM",
+  hours: "Mon–Fri 7 AM–6 PM · Sat–Sun 8 AM–4 PM",
   locationsCount: "3 Neighborhood Locations",
   rating: "4.9",
   reviewCount: "820",
@@ -295,9 +295,9 @@ export const LOCATIONS: LocationItem[] = [
     name: "Bishop Arts — Dallas",
     city: "Dallas",
     neighborhood: "Bishop Arts",
-    address: "412 N Bishop Ave, Dallas, TX 75208",
-    phone: "(214) 555-0142",
-    hours: "Mon–Fri 7 AM–9 PM · Sat–Sun 8 AM–7 PM",
+    address: "400 N Bishop Ave, Dallas, TX 75208",
+    phone: "(214) 555-0173",
+    hours: "Mon–Fri 7 AM–6 PM · Sat–Sun 8 AM–4 PM",
     openSeats: 14,
     totalSeats: 48,
     boothsOpen: 2,
@@ -305,41 +305,6 @@ export const LOCATIONS: LocationItem[] = [
     vibeNote: "Sunlit patio benches, pour-over bar & brick courtyard",
     mapTag: "Flagship",
   },
-  {
-    id: "east-6th",
-    name: "East 6th — Austin",
-    city: "Austin",
-    neighborhood: "East 6th",
-    address: "1804 E 6th St, Suite 100, Austin, TX 78702",
-    phone: "(512) 555-0188",
-    hours: "Mon–Fri 7 AM–9 PM · Sat–Sun 8 AM–7 PM",
-    openSeats: 9,
-    totalSeats: 42,
-    boothsOpen: 1,
-    roomsOpen: 2,
-    vibeNote: "Podcast booth wing, roastery tasting bar & bike racks",
-    mapTag: "Roastery Hub",
-  },
-  {
-    id: "uptown-dallas",
-    name: "Uptown — Dallas",
-    city: "Dallas",
-    neighborhood: "Uptown",
-    address: "2910 McKinney Ave, Dallas, TX 75204",
-    phone: "(214) 555-0165",
-    hours: "Mon–Fri 7 AM–8 PM · Sat–Sun 8 AM–6 PM",
-    openSeats: 18,
-    totalSeats: 56,
-    boothsOpen: 3,
-    roomsOpen: 2,
-    vibeNote: "12-person boardroom suite & quiet deep-work mezzanine",
-    mapTag: "Boardroom Suite",
-  },
-];
-
-/** Every café the booking form can reserve. The Basic page lists LOCATIONS only. */
-export const BOOKING_LOCATIONS: LocationItem[] = [
-  ...LOCATIONS,
   {
     id: "deep-ellum",
     name: "Deep Ellum — Dallas",
@@ -352,10 +317,28 @@ export const BOOKING_LOCATIONS: LocationItem[] = [
     totalSeats: 48,
     boothsOpen: 2,
     roomsOpen: 1,
-    vibeNote: "Espresso bar, big plants & wide shared tables",
-    mapTag: "Main lounge",
+    vibeNote: "Main lounge, wide oak tables & espresso bar",
+    mapTag: "Main Lounge",
+  },
+  {
+    id: "uptown-dallas",
+    name: "Uptown — Dallas",
+    city: "Dallas",
+    neighborhood: "Uptown",
+    address: "2500 McKinney Ave, Dallas, TX 75204",
+    phone: "(214) 555-0126",
+    hours: "Mon–Fri 7 AM–5 PM · Sat–Sun 8 AM–3 PM",
+    openSeats: 18,
+    totalSeats: 56,
+    boothsOpen: 3,
+    roomsOpen: 2,
+    vibeNote: "12-person boardroom suite & quiet deep-work mezzanine",
+    mapTag: "Boardroom Suite",
   },
 ];
+
+/** Every café the booking form can reserve. */
+export const BOOKING_LOCATIONS: LocationItem[] = LOCATIONS;
 
 /* -------------------------------------------------------------------------- */
 /* First Visit Steps & Seat Perks                                             */
@@ -624,7 +607,7 @@ export const MEMBER_REVIEWS: MemberReview[] = [
     id: "rev-2",
     name: "David Castellano",
     role: "Founder, Oakline Studio",
-    location: "East 6th — Austin",
+    location: "Deep Ellum — Dallas",
     planUsed: "Private Meeting Room",
     rating: 5,
     quote:
@@ -677,7 +660,7 @@ export const FAQS: FaqItem[] = [
     id: "walk-in",
     question: "Do I need a reservation, or can I just walk in?",
     answer:
-      "Shared table seats and Day Passes welcome walk-ins all day across Dallas and Austin. Meeting rooms and acoustic booths fill quickly between 9 AM and 2 PM, so reserving online guarantees your slot.",
+      "Shared table seats and Day Passes welcome walk-ins all day at all three Dallas cafés. Meeting rooms and acoustic booths fill quickly between 9 AM and 2 PM, so reserving online guarantees your slot.",
   },
   {
     id: "day-pass-drink",
@@ -730,10 +713,10 @@ export const FUNNEL_SPACE_OPTIONS: FunnelOption[] = [
   {
     id: "monthly-membership",
     label: "Monthly Desk Membership",
-    description: "Unlimited weekday seating, mail & booth credits",
-    badge: "$265 / mo",
+    description: "40 shared desk hours and 4 booth hours at all three cafés",
+    badge: "$99 / mo",
     scoreWeight: 32,
-    estimatedValueUsd: 265,
+    estimatedValueUsd: 99,
   },
   {
     id: "private-meeting-room",
@@ -784,19 +767,13 @@ export const FUNNEL_LOCATION_OPTIONS: FunnelOption[] = [
   {
     id: "bishop-arts",
     label: "Bishop Arts — Dallas",
-    description: "412 N Bishop Ave · 14 open seats right now",
-    scoreWeight: 12,
-  },
-  {
-    id: "east-6th",
-    label: "East 6th — Austin",
-    description: "1804 E 6th St · Roastery & podcast booth wing",
+    description: "400 N Bishop Ave · 14 open seats right now",
     scoreWeight: 12,
   },
   {
     id: "uptown-dallas",
     label: "Uptown — Dallas",
-    description: "2910 McKinney Ave · 12-seat boardroom suite",
+    description: "2500 McKinney Ave · 12-seat boardroom suite",
     scoreWeight: 14,
   },
   {
@@ -916,12 +893,12 @@ export function scoreCafeLead(input: CafeFunnelSubmission): CafeLeadScoreResult 
         : "Auto-Pass Booking Link + Coffee Credit";
 
   const reasons: string[] = [];
-  if (space) reasons.push(`Space intent: ${space.label}`);
-  if (size) reasons.push(`Headcount fit: ${size.label}`);
+  if (space) reasons.push(`Space: ${space.label}`);
+  if (size) reasons.push(`Group: ${size.label}`);
   if (catering && catering.id !== "a-la-carte") {
-    reasons.push(`Catering add-on: ${catering.label}`);
+    reasons.push(`Catering: ${catering.label}`);
   }
-  if (location) reasons.push(`Preferred hub: ${location.label}`);
+  if (location) reasons.push(`Location: ${location.label}`);
 
   return {
     score,
@@ -1069,7 +1046,7 @@ export const CRM_INITIAL_LEADS: CrmLead[] = [
     id: "hd-102",
     name: "Devon Brooks",
     company: "Signal Audio Podcast",
-    location: "East 6th — Austin",
+    location: "Deep Ellum — Dallas",
     spaceLabel: "Monthly Booth + Desk Plan",
     guests: "2 members",
     cateringNote: "Barista credit included",
@@ -1121,7 +1098,7 @@ export const CRM_INITIAL_LEADS: CrmLead[] = [
     spaceLabel: "Dedicated Monthly Desk",
     guests: "1 member",
     cateringNote: "Unlimited batch brew perk",
-    valueUsd: 265,
+    valueUsd: 99,
     score: 79,
     tier: "Warm",
     stage: "monthly-member",
@@ -1133,7 +1110,7 @@ export const CRM_INITIAL_LEADS: CrmLead[] = [
     id: "hd-106",
     name: "Jordan Pike",
     company: "Red River Ventures",
-    location: "East 6th — Austin",
+    location: "Deep Ellum — Dallas",
     spaceLabel: "Foundry Suite Investor Pitch",
     guests: "6 guests",
     cateringNote: "Carafe + pastry & tartine spread",
@@ -1165,7 +1142,7 @@ export const CRM_SIMULATED_LEADS: Omit<CrmLead, "id" | "createdAtLabel">[] = [
   {
     name: "Marcus Sterling",
     company: "Sterling Copy Co.",
-    location: "East 6th — Austin",
+    location: "Deep Ellum — Dallas",
     spaceLabel: "Full Day Pass + Booth Add-on",
     guests: "1 guest",
     cateringNote: "Brown sugar oat latte included",

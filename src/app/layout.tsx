@@ -20,7 +20,7 @@ const merriweather = Merriweather({
 });
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} — Coffee & Quiet Coworking in Dallas & Austin (Concept Demo)`,
+  title: `${BRAND.name} — Coffee & Quiet Coworking in Dallas (Concept Demo)`,
   description: BRAND.description,
   robots: {
     index: false,
