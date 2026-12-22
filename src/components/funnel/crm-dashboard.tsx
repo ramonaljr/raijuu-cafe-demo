@@ -97,10 +97,10 @@ const CONFIG: CrmConfig<CrmLead> = {
   ],
   fields: [
     {
-      id: "city",
-      label: "City",
+      id: "location",
+      label: "Location",
       type: "choice",
-      options: ["Dallas", "Austin"],
+      options: ["Bishop Arts", "Deep Ellum", "Uptown"],
     },
     { id: "group", label: "People", type: "number" },
     { id: "food", label: "Food and drink", type: "text" },
@@ -209,7 +209,7 @@ const CONFIG: CrmConfig<CrmLead> = {
       values: {
         name: "Dedicated desk",
         status: "Active",
-        price: 265,
+        price: 99,
         days: 22,
         renews: day(22),
       },
@@ -258,7 +258,7 @@ const CONFIG: CrmConfig<CrmLead> = {
     slot: lead.slot,
     live: lead.live,
     values: {
-      city: lead.location.split(" — ")[1],
+      location: lead.location.split(" — ")[0],
       group: Number.parseInt(lead.guests, 10) || undefined,
       food: lead.cateringNote,
     },
