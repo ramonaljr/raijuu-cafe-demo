@@ -104,9 +104,11 @@ const CONFIG: CrmConfig<CrmLead> = {
     },
     { id: "group", label: "People", type: "number" },
     { id: "food", label: "Food and drink", type: "text" },
+    { id: "preferred", label: "Preferred date", type: "text" },
     { id: "date", label: "Event date", type: "date" },
     { id: "diet", label: "Dietary needs", type: "text" },
     { id: "screen", label: "Needs a screen", type: "yesno" },
+    { id: "notes", label: "Notes from the form", type: "text" },
   ],
   objects: [
     {
@@ -312,6 +314,8 @@ const CONFIG: CrmConfig<CrmLead> = {
     company: /^independent/i.test(lead.company ?? "")
       ? undefined
       : lead.company,
+    email: lead.email,
+    phone: lead.phone,
     title: lead.spaceLabel,
     value: lead.valueUsd,
     score: lead.score,
@@ -325,6 +329,8 @@ const CONFIG: CrmConfig<CrmLead> = {
       location: lead.location.split(" — ")[0],
       group: Number.parseInt(lead.guests, 10) || undefined,
       food: lead.cateringNote,
+      preferred: lead.preferredDate,
+      notes: lead.notes,
     },
     messages: messagesFor(lead).map((m) => ({ ...m })),
   }),

@@ -1004,6 +1004,11 @@ export interface CrmLead {
   id: string;
   name: string;
   company: string;
+  email?: string;
+  phone?: string;
+  /** As typed in the form, e.g. "Tomorrow" */
+  preferredDate?: string;
+  notes?: string;
   location: string;
   spaceLabel: string;
   guests: string;
