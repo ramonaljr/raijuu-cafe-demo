@@ -10,7 +10,7 @@ export default function FunnelPage() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       {/* Cohesive Workspace Coffee One Charcoal Header */}
-      <header className="sticky top-0 z-40 border-b border-white/12 bg-charcoal/95 backdrop-blur-md">
+      <header data-funnel-chrome className="sticky top-0 z-40 border-b border-white/12 bg-charcoal/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:h-[72px] sm:px-8 lg:px-10">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <Link
@@ -68,7 +68,9 @@ export default function FunnelPage() {
         </Suspense>
       </main>
 
-      <SiteFooter tone="dark" />
+      <div data-funnel-chrome>
+        <SiteFooter tone="dark" />
+      </div>
     </div>
   );
 }

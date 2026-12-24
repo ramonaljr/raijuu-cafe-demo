@@ -759,6 +759,67 @@ const CONFIG: CrmConfig<CrmLead> = {
     },
     messages: messagesFor(lead).map((m) => ({ ...m })),
   }),
+  onFunnelLead: (lead, deal) => {
+    const ext = lead as CrmLead & {
+      bookedSlotStart?: string;
+      bookedSlotEnd?: string;
+      bookedResource?: string;
+    };
+    const rawSpace = `${lead.spaceLabel} ${ext.bookedResource ?? ""}`.toLowerCase();
+    const matchedSpace = rawSpace.includes("podcast") || rawSpace.includes("booth")
+      ? "Podcast booth"
+      : rawSpace.includes("workshop") || rawSpace.includes("offsite")
+        ? "Workshop Wing"
+        : rawSpace.includes("foundry")
+          ? "Foundry Suite"
+          : "Boardroom";
+    const slotStart = ext.bookedSlotStart || `${day(1)}T09:30:00.000Z`;
+    const slotEnd = ext.bookedSlotEnd || `${day(1)}T11:30:00.000Z`;
+    const bookedDate = slotStart.slice(0, 10);
+    const hasSlot = Boolean(lead.slot || ext.bookedSlotStart);
+    const loc = lead.location.split(" — ")[0];
+    return {
+      values: {
+        ...(deal.values ?? {}),
+        location: loc,
+        group: Number.parseInt(lead.guests, 10) || undefined,
+        food: lead.cateringNote,
+        preferred: lead.preferredDate,
+        date: bookedDate,
+        notes: lead.notes,
+      },
+      ...(hasSlot
+        ? {
+            event: {
+              id: `evt-${lead.id}`,
+              title: `${lead.name} — ${lead.spaceLabel}`,
+              start: slotStart,
+              end: slotEnd,
+              dealId: lead.id,
+              resource: matchedSpace,
+              status: "tentative" as const,
+              notes: [lead.guests, lead.cateringNote, lead.notes]
+                .filter(Boolean)
+                .join(" · "),
+            },
+          }
+        : {}),
+      records: [
+        {
+          id: `bkg-${lead.id}`,
+          object: "bookings",
+          values: {
+            name: lead.spaceLabel,
+            status: "Held",
+            space: matchedSpace,
+            date: bookedDate,
+            people: Number.parseInt(lead.guests, 10) || 1,
+            total: lead.valueUsd,
+          },
+        },
+      ],
+    };
+  },
   sample: (n, id) => ({
     ...CRM_SIMULATED_LEADS[n % CRM_SIMULATED_LEADS.length],
     id,
@@ -773,4 +834,9 @@ export function CrmDashboard(props: CrmProps<CrmLead>) {
 }
 
 /** Shared with the form, so both sides show the same steps and colours */
-export const CRM_LOOK = { steps: CONFIG.steps, theme: CONFIG.theme };
+export const CRM_LOOK = {
+  steps: CONFIG.steps,
+  theme: CONFIG.theme,
+  storageKey: "crm:Hearth & Desk",
+  basePath: CONFIG.basePath,
+};

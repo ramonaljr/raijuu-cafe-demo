@@ -35,6 +35,56 @@ import {
 } from "@/components/funnel/step-guide";
 import { NextSteps } from "@/components/crm/next-steps";
 import { CRM_LOOK } from "@/components/funnel/crm-dashboard";
+import {
+  HoneypotField,
+  clearFunnelDraft,
+  fetchLiveBusyEvents,
+  generateUpcomingSlots,
+  isHoneypotTripped,
+  loadFunnelDraft,
+  readBusyEvents,
+  saveFunnelDraft,
+  useFunnelCurrency,
+  type SlotOption,
+} from "@/components/crm/funnel";
+
+const DRAFT_KEY = `${CRM_LOOK.storageKey}:funnel-draft`;
+
+interface CafeDraft {
+  step: number;
+  spaceId: string;
+  sizeId: string;
+  durationId: string;
+  locationId: string;
+  cateringId: string;
+  preferredDate: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  company: string;
+  notes: string;
+}
+
+interface BookedSlotPayload {
+  label: string;
+  start: string;
+  end: string;
+  resource?: string;
+}
+
+function getNextBusinessDayLabel(): string {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + 1);
+  while (d.getDay() === 0 || d.getDay() === 6) {
+    d.setDate(d.getDate() + 1);
+  }
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  }).format(d);
+}
 
 const CHECKIN_SLOTS = [
   "8:00 AM",
@@ -85,7 +135,7 @@ interface FunnelFlowProps {
     scored: CafeLeadScoreResult,
     checkInSlot: string,
   ) => void;
-  onSlotHeld: (leadId: string, slot: string) => void;
+  onSlotHeld: (leadId: string, slot: string | BookedSlotPayload) => void;
   onInspectInCrm: () => void;
 }
 
@@ -111,6 +161,7 @@ export function FunnelFlow({
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
+  const { formatMoney } = useFunnelCurrency(CRM_LOOK.storageKey);
 
   useEffect(() => {
     setMounted(true);
@@ -142,7 +193,13 @@ export function FunnelFlow({
   const [phone, setPhone] = useState("");
   const [company, setCompany] = useState("");
   const [notes, setNotes] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [draftChecked, setDraftChecked] = useState(false);
+  const [dynamicSlots, setDynamicSlots] = useState<SlotOption[]>([]);
+  const [selectedSlotObj, setSelectedSlotObj] = useState<SlotOption | null>(null);
   const [error, setError] = useState("");
+  const [upcomingDateLabel, setUpcomingDateLabel] = useState("Next business day");
 
   const [submittedState, setSubmittedState] = useState<{
     leadId: string;
@@ -151,6 +208,87 @@ export function FunnelFlow({
     checkInSlot: string;
     slotConfirmed: boolean;
   } | null>(null);
+
+  useEffect(() => {
+    setUpcomingDateLabel(getNextBusinessDayLabel());
+    const saved = loadFunnelDraft<CafeDraft>(DRAFT_KEY);
+    if (saved) {
+      if (typeof saved.step === "number" && saved.step >= 1 && saved.step <= 4) setStep(saved.step);
+      if (saved.spaceId) setSpaceId(saved.spaceId);
+      if (saved.sizeId) setSizeId(saved.sizeId);
+      if (saved.durationId) setDurationId(saved.durationId);
+      if (saved.locationId) setLocationId(saved.locationId);
+      if (saved.cateringId) setCateringId(saved.cateringId);
+      if (saved.preferredDate) setPreferredDate(saved.preferredDate);
+      if (saved.fullName) setFullName(saved.fullName);
+      if (saved.email) setEmail(saved.email);
+      if (saved.phone) setPhone(saved.phone);
+      if (saved.company) setCompany(saved.company);
+      if (saved.notes) setNotes(saved.notes);
+      setDraftRestored(true);
+    }
+    setDraftChecked(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftChecked || submittedState) return;
+    if (step > 1 || fullName || email || phone || notes) {
+      saveFunnelDraft<CafeDraft>(DRAFT_KEY, {
+        step,
+        spaceId,
+        sizeId,
+        durationId,
+        locationId,
+        cateringId,
+        preferredDate,
+        fullName,
+        email,
+        phone,
+        company,
+        notes,
+      });
+    }
+  }, [
+    draftChecked,
+    submittedState,
+    step,
+    spaceId,
+    sizeId,
+    durationId,
+    locationId,
+    cateringId,
+    preferredDate,
+    fullName,
+    email,
+    phone,
+    company,
+    notes,
+  ]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    let active = true;
+    const localBusy = readBusyEvents(CRM_LOOK.storageKey);
+    const build = (events: typeof localBusy) => {
+      const groups = generateUpcomingSlots({
+        days: 1,
+        includeWeekends: false,
+        times: CHECKIN_SLOTS,
+        durationMinutes: durationId === "8h" ? 240 : durationId === "4h" ? 120 : 60,
+        busyEvents: events,
+      });
+      if (active) {
+        setDynamicSlots(groups[0]?.slots ?? []);
+      }
+    };
+    build(localBusy);
+    void fetchLiveBusyEvents(CRM_LOOK.basePath).then((live) => {
+      if (live.length > 0) build([...localBusy, ...live]);
+    });
+    return () => {
+      active = false;
+    };
+  }, [mounted, durationId]);
 
   useEffect(() => {
     const paramSpace = searchParams.get("space");
@@ -225,7 +363,7 @@ export function FunnelFlow({
     setEmail("maya.callahan@brightleaf.example");
     setPhone("(214) 555-0194");
     setCompany("Brightleaf Design Studio");
-    setPreferredDate("Thursday, May 14");
+    setPreferredDate(upcomingDateLabel);
     setNotes(
       "Need 4K wireless screen + oat cortados ready before our 9:30 AM client review.",
     );
@@ -277,6 +415,18 @@ export function FunnelFlow({
     const leadId = `hd-live-${Date.now().toString().slice(-4)}`;
     const defaultSlot = "9:30 AM";
 
+    if (isHoneypotTripped(honeypot)) {
+      clearFunnelDraft(DRAFT_KEY);
+      setSubmittedState({
+        leadId,
+        submission: finalSubmission,
+        scored,
+        checkInSlot: defaultSlot,
+        slotConfirmed: false,
+      });
+      return;
+    }
+
     const newLead: CrmLead = {
       id: leadId,
       name: finalSubmission.fullName,
@@ -298,6 +448,9 @@ export function FunnelFlow({
       smsSent: true,
     };
 
+    clearFunnelDraft(DRAFT_KEY);
+    setDraftRestored(false);
+    setSelectedSlotObj(null);
     setSubmittedState({
       leadId,
       submission: finalSubmission,
@@ -308,12 +461,36 @@ export function FunnelFlow({
     onLeadSubmitted(newLead, finalSubmission, scored, defaultSlot);
   }
 
-  function handleSelectSlot(slot: string) {
+  function handleSelectSlot(slot: string | SlotOption) {
     if (!submittedState) return;
+    const label = typeof slot === "string" ? slot : slot.label;
+    setSelectedSlotObj(typeof slot === "string" ? null : slot);
     setSubmittedState((prev) =>
-      prev ? { ...prev, checkInSlot: slot, slotConfirmed: true } : prev,
+      prev ? { ...prev, checkInSlot: label, slotConfirmed: true } : prev,
     );
-    onSlotHeld(submittedState.leadId, slot);
+    onSlotHeld(
+      submittedState.leadId,
+      typeof slot === "string"
+        ? label
+        : { label: slot.label, start: slot.start, end: slot.end, resource: slot.resource },
+    );
+  }
+
+  function handleStartOver() {
+    clearFunnelDraft(DRAFT_KEY);
+    setDraftRestored(false);
+    setHoneypot("");
+    setSelectedSlotObj(null);
+    setSubmittedState(null);
+    setStep(1);
+    setPreferredDate("");
+    setFullName("");
+    setEmail("");
+    setPhone("");
+    setCompany("");
+    setNotes("");
+    setError("");
+    guide.reset();
   }
 
   if (submittedState) {
@@ -358,7 +535,7 @@ export function FunnelFlow({
                 <div className="rounded-[14px] border border-line bg-stone p-3.5">
                   <p className="text-[12px] text-muted-ink">Est. Booking</p>
                   <p className="mt-1 text-xl font-bold tabular-nums text-terracotta sm:text-2xl">
-                    {formatUsd(submittedState.scored.estimatedValueUsd)}
+                    {formatMoney(submittedState.scored.estimatedValueUsd)}
                   </p>
                 </div>
                 <div className="rounded-[14px] border border-line bg-stone p-3.5">
@@ -406,23 +583,46 @@ export function FunnelFlow({
               </p>
 
               <div className="mt-4 grid grid-cols-3 gap-2">
-                {CHECKIN_SLOTS.map((slot) => {
-                  const isSelected = submittedState.checkInSlot === slot;
-                  return (
-                    <button
-                      key={slot}
-                      type="button" aria-pressed={isSelected}
-                      onClick={() => handleSelectSlot(slot)}
-                      className={`rounded-[10px] border px-2.5 py-2.5 text-xs font-semibold transition-colors ${
-                        isSelected
-                          ? "border-terracotta bg-terracotta text-white shadow-sm"
-                          : "border-line bg-white text-charcoal hover:border-terracotta/50 hover:text-terracotta"
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  );
-                })}
+                {dynamicSlots.length > 0
+                  ? dynamicSlots.map((slot) => {
+                      const isSelected = submittedState.checkInSlot === slot.label;
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          disabled={slot.busy}
+                          onClick={() => handleSelectSlot(slot)}
+                          className={`rounded-[10px] border px-2.5 py-2.5 text-xs font-semibold transition-colors ${
+                            slot.busy
+                              ? "cursor-not-allowed border-line/60 bg-stone text-muted-ink line-through opacity-60"
+                              : isSelected
+                                ? "border-terracotta bg-terracotta text-white shadow-sm"
+                                : "border-line bg-white text-charcoal hover:border-terracotta/50 hover:text-terracotta"
+                          }`}
+                        >
+                          {slot.busy ? "Booked" : slot.timeLabel}
+                        </button>
+                      );
+                    })
+                  : CHECKIN_SLOTS.map((slot) => {
+                      const isSelected = submittedState.checkInSlot === slot;
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => handleSelectSlot(slot)}
+                          className={`rounded-[10px] border px-2.5 py-2.5 text-xs font-semibold transition-colors ${
+                            isSelected
+                              ? "border-terracotta bg-terracotta text-white shadow-sm"
+                              : "border-line bg-white text-charcoal hover:border-terracotta/50 hover:text-terracotta"
+                          }`}
+                        >
+                          {slot}
+                        </button>
+                      );
+                    })}
               </div>
 
               {submittedState.slotConfirmed && (
@@ -446,11 +646,7 @@ export function FunnelFlow({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSubmittedState(null);
-                    setStep(1);
-                    guide.reset();
-                  }}
+                  onClick={handleStartOver}
                   className="inline-flex w-full items-center justify-center rounded-[10px] border border-line bg-white px-4 py-2.5 text-xs font-semibold text-charcoal transition-colors hover:border-charcoal"
                 >
                   Start another qualifier
@@ -462,8 +658,37 @@ export function FunnelFlow({
 
         <NextSteps
           {...CRM_LOOK}
+          basePath={CRM_LOOK.basePath}
           name={submittedState.submission.fullName.split(" ")[0]}
           message={smsText}
+          recipientEmail={submittedState.submission.email}
+          recipientPhone={submittedState.submission.phone}
+          calendarInvite={
+            selectedSlotObj
+              ? {
+                  title: `Hearth & Desk — ${submittedState.scored.recommendedPass}`,
+                  start: selectedSlotObj.start,
+                  end: selectedSlotObj.end,
+                  description: `Guest: ${submittedState.submission.fullName}\nLocation: ${locObj.name}\nPreferred day: ${submittedState.submission.preferredDate}`,
+                  location: locObj.name,
+                  attendeeName: submittedState.submission.fullName,
+                  attendeeEmail: submittedState.submission.email,
+                }
+              : null
+          }
+          receipt={{
+            title: "Hearth & Desk Booking Summary",
+            referenceId: submittedState.leadId,
+            summaryLines: [
+              { label: "Guest", value: submittedState.submission.fullName },
+              { label: "Space", value: submittedState.scored.recommendedPass },
+              { label: "Location", value: locObj.name },
+              { label: "Preferred Day", value: submittedState.submission.preferredDate },
+              { label: "Check-In", value: submittedState.checkInSlot },
+              { label: "Est. Booking", value: formatMoney(submittedState.scored.estimatedValueUsd) },
+            ],
+            footer: "Check in at the espresso bar on arrival for your Wi-Fi card.",
+          }}
         />
       </div>
     );
@@ -509,6 +734,19 @@ export function FunnelFlow({
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 sm:p-8">
+            <HoneypotField value={honeypot} onChange={setHoneypot} />
+            {draftRestored ? (
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-[10px] border border-line bg-stone px-3.5 py-2 text-xs text-muted-ink">
+                <span>Draft restored</span>
+                <button
+                  type="button"
+                  onClick={handleStartOver}
+                  className="font-semibold text-terracotta underline underline-offset-4 hover:text-terracotta-hover"
+                >
+                  Start over
+                </button>
+              </div>
+            ) : null}
             <AnimatePresence mode="wait">
               <motion.div
                 key={step}
@@ -933,7 +1171,7 @@ export function FunnelFlow({
             </span>
             <span className="text-3xl font-bold tabular-nums text-white">
               {guide.picked("space", "size")
-                ? formatUsd(liveScore.estimatedValueUsd - (guide.picked("catering") ? 0 : cateringUsd))
+                ? formatMoney(liveScore.estimatedValueUsd - (guide.picked("catering") ? 0 : cateringUsd))
                 : "Not yet"}
             </span>
           </div>
