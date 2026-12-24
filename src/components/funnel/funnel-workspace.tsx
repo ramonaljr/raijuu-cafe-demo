@@ -7,6 +7,7 @@ import { Compass, LayoutDashboard } from "lucide-react";
 import { CRM_INITIAL_LEADS, type CrmLead } from "@/lib/hearth-data";
 import { FunnelFlow } from "@/components/funnel/funnel-flow";
 import { CrmDashboard } from "@/components/funnel/crm-dashboard";
+import { ingestLiveLead } from "@/components/crm/adapters";
 
 type WorkspaceTab = "funnel" | "crm";
 
@@ -40,6 +41,24 @@ export function FunnelWorkspace() {
       setLeads((prev) => [{ ...lead, slot: checkInSlot, live: true }, ...prev]);
       setFocusedLeadId(lead.id);
       setNewBadgeCount((prev) => prev + 1);
+      void ingestLiveLead(
+        {
+          id: lead.id,
+          name: lead.name,
+          company: lead.company,
+          ...(lead.email ? { email: lead.email } : {}),
+          ...(lead.phone ? { phone: lead.phone } : {}),
+          title: lead.spaceLabel,
+          value: lead.valueUsd,
+          score: lead.score,
+          stage: lead.stage,
+          source: lead.source,
+          age: lead.createdAtLabel,
+          slot: checkInSlot,
+          live: true,
+        },
+        "/cafe-demo",
+      );
     },
     [],
   );
