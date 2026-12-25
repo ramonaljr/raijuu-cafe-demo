@@ -43,6 +43,7 @@ import {
   loadFunnelDraft,
   readBusyEvents,
   saveFunnelDraft,
+  subscribeBusyEvents,
   useFunnelCurrency,
   type SlotOption,
 } from "@/components/crm/funnel";
@@ -267,8 +268,7 @@ export function FunnelFlow({
   useEffect(() => {
     if (!mounted) return;
     let active = true;
-    const localBusy = readBusyEvents(CRM_LOOK.storageKey);
-    const build = (events: typeof localBusy) => {
+    const build = (events: ReturnType<typeof readBusyEvents>) => {
       const groups = generateUpcomingSlots({
         days: 1,
         includeWeekends: false,
@@ -280,12 +280,18 @@ export function FunnelFlow({
         setDynamicSlots(groups[0]?.slots ?? []);
       }
     };
-    build(localBusy);
-    void fetchLiveBusyEvents(CRM_LOOK.basePath).then((live) => {
-      if (live.length > 0) build([...localBusy, ...live]);
-    });
+    const refresh = () => {
+      const localBusy = readBusyEvents(CRM_LOOK.storageKey);
+      build(localBusy);
+      void fetchLiveBusyEvents(CRM_LOOK.basePath).then((live) => {
+        if (active && live.length > 0) build([...localBusy, ...live]);
+      });
+    };
+    refresh();
+    const unsubscribe = subscribeBusyEvents(CRM_LOOK.storageKey, refresh);
     return () => {
       active = false;
+      unsubscribe();
     };
   }, [mounted, durationId]);
 

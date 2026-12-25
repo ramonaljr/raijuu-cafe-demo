@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   DemoChatbot,
   type DemoChatbotConfig,
@@ -113,5 +114,6 @@ const config: DemoChatbotConfig = {
 };
 
 export function SiteChatbot() {
-  return <DemoChatbot config={config} />;
+  const pathname = usePathname();
+  return <DemoChatbot config={config} pathname={pathname} />;
 }

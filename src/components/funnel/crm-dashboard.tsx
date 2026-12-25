@@ -750,6 +750,9 @@ const CONFIG: CrmConfig<CrmLead> = {
     age: lead.createdAtLabel,
     slot: lead.slot,
     live: lead.live,
+    ...((lead as CrmLead & { tags?: string[] }).tags?.length
+      ? { tags: [...(lead as CrmLead & { tags?: string[] }).tags!] }
+      : {}),
     values: {
       location: lead.location.split(" — ")[0],
       group: Number.parseInt(lead.guests, 10) || undefined,
