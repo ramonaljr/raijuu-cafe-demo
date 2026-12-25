@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import {
   buildSmsPreview,
-  formatUsd,
   FUNNEL_CATERING_OPTIONS,
   FUNNEL_LOCATION_OPTIONS,
   FUNNEL_SIZE_OPTIONS,
